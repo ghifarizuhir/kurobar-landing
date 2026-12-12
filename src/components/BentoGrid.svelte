@@ -83,4 +83,10 @@
   .bento-card__media--click img {
     aspect-ratio: 538 / 271;
   }
+
+  @media (max-width: 1023px) {
+    .bento__grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

@@ -81,4 +81,10 @@
     font-size: 13px;
     line-height: 1.6;
   }
+
+  @media (max-width: 1023px) {
+    .workflow__grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

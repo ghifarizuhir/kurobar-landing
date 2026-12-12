@@ -105,27 +105,3 @@ section[id] {
     scroll-behavior: auto !important;
   }
 }
-
-/* Provisional <1024 fallback; pixel-perfect mobile is a later project. */
-@media (max-width: 1023px) {
-  .nav__links {
-    display: none;
-  }
-
-  .states__grid,
-  .bento__grid,
-  .workflow__grid,
-  .architecture__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .footer__main {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 32px;
-  }
-
-  .hero__art {
-    width: 100%;
-  }
-}

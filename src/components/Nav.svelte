@@ -148,6 +148,7 @@
   }
 
   @media (max-width: 1023px) {
+    .nav__links,
     .nav__os,
     .nav__github {
       display: none;
