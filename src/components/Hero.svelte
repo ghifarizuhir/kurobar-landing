@@ -76,7 +76,7 @@
   }
 
   .hero__headline {
-    max-width: 900px;
+    max-width: 1000px;
     color: var(--ink);
     font-size: var(--text-h1);
     font-weight: 700;
@@ -85,7 +85,7 @@
   }
 
   .hero__sub {
-    max-width: 760px;
+    max-width: 680px;
     color: var(--ink-3);
     font-size: 18px;
     line-height: 1.5;
