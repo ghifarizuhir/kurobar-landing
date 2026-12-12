@@ -1,6 +1,7 @@
 <script lang="ts">
   import { hero } from '../lib/content';
   import Button from './ui/Button.svelte';
+  import NotchDemo from './NotchDemo.svelte';
 </script>
 
 <section class="hero" id="hero">
@@ -28,22 +29,25 @@
 
     <p class="hero__note">{hero.note}</p>
 
-    <div class="hero__art">
-      <img
-        src={hero.image}
-        alt={hero.alt}
-        width={hero.width}
-        height={hero.height}
-        loading="eager"
-        fetchpriority="high"
-      />
+    <div class="hero__art" role="img" aria-label={hero.alt}>
+      <div class="hero__stage">
+        <img
+          class="hero__desktop"
+          src={hero.image}
+          alt=""
+          width={hero.width}
+          height={hero.height}
+          loading="eager"
+          fetchpriority="high"
+        />
+        <NotchDemo />
+      </div>
     </div>
   </div>
 </section>
 
 <style>
   .hero {
-    overflow: clip;
     padding: 56px 0 48px;
   }
 
@@ -110,12 +114,22 @@
     width: 100%;
     max-width: 1120px;
     margin-top: 40px;
+    container-type: inline-size;
   }
 
-  .hero__art img {
+  .hero__stage {
+    --px: calc(100cqw / 1120);
+    position: relative;
     width: 100%;
-    height: auto;
-    filter: drop-shadow(0 18px 40px rgba(15, 23, 42, 0.1));
+    aspect-ratio: 1120 / 640;
+  }
+
+  .hero__desktop {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(
+      0 calc(28 * var(--px)) calc(64 * var(--px)) rgba(15, 23, 42, 0.14)
+    );
   }
 
   .hero__inner > * {

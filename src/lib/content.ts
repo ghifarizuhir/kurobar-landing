@@ -2,7 +2,7 @@ import bentoAi from '../assets/figcraft/bento-ai@2x.webp';
 import bentoClick from '../assets/figcraft/bento-click@2x.webp';
 import bentoMedia from '../assets/figcraft/bento-media@2x.webp';
 import bentoNotes from '../assets/figcraft/bento-notes@2x.webp';
-import heroDesktop from '../assets/figcraft/hero-desktop@2x.webp';
+import heroDesktop from '../assets/figcraft/hero-desktop-clean@2x.webp';
 import iconLinux from '../assets/figcraft/icon-linux.svg';
 import iconWindows from '../assets/figcraft/icon-windows.svg';
 import logoMark from '../assets/figcraft/logo-mark.svg';
@@ -111,9 +111,25 @@ export const hero: {
   secondaryCta: { label: 'Coming soon', variant: 'outline', disabled: true },
   note: 'First build is on the way — star the repo to follow along.',
   image: heroDesktop,
-  alt: 'kurobar expanded notch with VectorBot voice companion floating over a desktop workspace',
+  alt: 'kurobar notch demo cycling through expanded voice mode, 150×30 pill, and 96×6 mini bar over a desktop workspace',
   width: 1120,
   height: 640
+};
+
+export const notch: {
+  clock: string;
+  pillClock: string;
+  transcript: string;
+  record: string;
+  battery: string;
+  device: string;
+} = {
+  clock: '19:06 · Fri 11 Dec',
+  pillClock: '18:59',
+  transcript: '“Remind me to call Alex at…”',
+  record: 'Release to send',
+  battery: '84%',
+  device: 'Headphones · 68%'
 };
 
 export const states: StateCard[] = [

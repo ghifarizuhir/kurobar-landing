@@ -17,10 +17,12 @@ describe('Hero', () => {
     expect(text).toContain('Coming soon');
     expect(body).toContain('aria-disabled="true"');
     expect(text).toContain('First build is on the way — star the repo to follow along.');
-    expect(body).toContain(
-      'alt="kurobar expanded notch with VectorBot voice companion floating over a desktop workspace"'
-    );
+    expect(body).toContain('role="img"');
+    expect(body).toContain(`aria-label="${hero.alt}"`);
     expect(body).toContain('width="1120"');
     expect(body).toContain('height="640"');
+    expect(body).toContain('data-mode="expanded"');
+    expect(text).toContain('Release to send');
+    expect(text).toContain('Headphones · 68%');
   });
 });
