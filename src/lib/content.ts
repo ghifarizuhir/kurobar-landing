@@ -6,9 +6,6 @@ import heroDesktop from '../assets/figcraft/hero-desktop-clean@2x.webp';
 import iconLinux from '../assets/figcraft/icon-linux.svg';
 import iconWindows from '../assets/figcraft/icon-windows.svg';
 import logoMark from '../assets/figcraft/logo-mark.svg';
-import stateCollapsed from '../assets/figcraft/state-collapsed@2x.webp';
-import statePeeks from '../assets/figcraft/state-peeks@2x.webp';
-import stateVoice from '../assets/figcraft/state-voice@2x.webp';
 import workflowContinue from '../assets/figcraft/workflow-continue@2x.webp';
 import workflowSpeak from '../assets/figcraft/workflow-speak@2x.webp';
 import workflowTrigger from '../assets/figcraft/workflow-trigger@2x.webp';
@@ -132,32 +129,51 @@ export const notch: {
   device: 'Headphones · 68%'
 };
 
-export const states: StateCard[] = [
-  {
-    title: 'Collapsed & Mini Bar',
-    description: '150×30px AI-ready pill with eye-tracking mascot, or 96×6px ultra-slim mini bar.',
-    image: stateCollapsed,
-    alt: 'kurobar collapsed pill and 96 by 6 mini bar',
-    width: 339,
-    height: 126
-  },
-  {
-    title: 'Voice AI Companion',
-    description: 'VectorBot morphs across Idle, Listening, Thinking, Speaking & Proactive Alert.',
-    image: stateVoice,
-    alt: 'kurobar VectorBot mascot morphing through idle, listening, thinking, speaking, and proactive states',
-    width: 339,
-    height: 126
-  },
-  {
-    title: 'Live OS Peeks',
-    description: 'Transient top-edge pills for Volume, Caps Lock, Battery charging, and Bluetooth.',
-    image: statePeeks,
-    alt: 'kurobar volume, Caps Lock, and battery charging peeks',
-    width: 339,
-    height: 126
-  }
-];
+export interface PillTab {
+  key: 'collapse' | 'ambient' | 'voice';
+  index: string;
+  label: string;
+  description: string;
+  meta: string;
+}
+
+export const pillConsole: {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  tabs: PillTab[];
+} = {
+  eyebrow: '02 / INTERACTIVE STATES',
+  title: 'One pill. Every ambient mode.',
+  intro:
+    'The same 150×30 pill collapses, stretches for the OS, and opens into a voice stage. One component, every state.',
+  tabs: [
+    {
+      key: 'collapse',
+      index: '01',
+      label: 'Collapse',
+      description:
+        'Small enough to disappear. The 150×30 pill shows the clock and AI mascot — or the next reminder when one is waiting. Snap it to a 96×6 bar.',
+      meta: '150×30 · 96×6'
+    },
+    {
+      key: 'ambient',
+      index: '02',
+      label: 'Ambient',
+      description:
+        'The OS, in a glance. The same pill stretches into a 220×32 media player, 250×34 volume slider, 320×38 battery/Bluetooth/Caps Lock/AI quota peek, or 420×60 reminder.',
+      meta: '220×32 · 250×34 · 320×38 · 420×60'
+    },
+    {
+      key: 'voice',
+      index: '03',
+      label: 'Voice',
+      description:
+        'A voice stage, one hover away. The pill opens into 520×265. VectorBot moves through idle, listening, thinking, speaking, and proactive while the transcript follows.',
+      meta: '520×265 · 5 VectorBot states'
+    }
+  ]
+};
 
 export const bento: BentoCard[] = [
   {

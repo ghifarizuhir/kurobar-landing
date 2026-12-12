@@ -5,8 +5,8 @@ import {
   footer,
   hero,
   navLinks,
+  pillConsole,
   site,
-  states,
   workflow
 } from './content';
 
@@ -27,14 +27,13 @@ describe('site content', () => {
   });
 
   it('has the expected section counts and image dimensions', () => {
-    expect(states).toHaveLength(3);
+    expect(pillConsole.tabs).toHaveLength(3);
+    expect(pillConsole.tabs.map((tab) => tab.key)).toEqual(['collapse', 'ambient', 'voice']);
     expect(bento).toHaveLength(4);
     expect(workflow).toHaveLength(3);
     expect(architecture.rows).toHaveLength(4);
     expect(hero.width).toBe(1120);
     expect(hero.height).toBe(640);
-    expect(states[0].width).toBe(339);
-    expect(states[0].height).toBe(126);
     expect(bento[3].height).toBe(271);
     expect(workflow[0].width).toBe(339);
     expect(workflow[0].height).toBe(120);
