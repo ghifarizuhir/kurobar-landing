@@ -3,8 +3,16 @@ import { render } from 'svelte/server';
 import App from './App.svelte';
 
 describe('App shell', () => {
-  it('renders a main landmark', () => {
+  it('renders the skip link, navigation, sections, and footer', () => {
     const { body } = render(App);
-    expect(body).toContain('<main');
+    const text = body.replaceAll('&amp;', '&');
+
+    expect(body).toContain('skip-link');
+    expect(body).toContain('<main id="main"');
+    expect(body).toContain('id="features"');
+    expect(body).toContain('id="workflow"');
+    expect(body).toContain('id="specs"');
+    expect(text).toContain('GET STARTED');
+    expect(text).toContain('Coming soon');
   });
 });
