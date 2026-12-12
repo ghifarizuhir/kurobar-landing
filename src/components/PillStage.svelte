@@ -15,9 +15,14 @@
   import pillMascot from '../assets/notch/pill-mascot.svg';
   import volumeIcon from '../assets/notch/volume.svg';
 
-  export type NotchMode = 'mini' | 'idle' | 'media' | 'volume' | 'peek' | 'task' | 'expanded';
-  export type IdleVariant = 'mascot' | 'reminder';
-  export type PeekVariant = 'battery' | 'bluetooth' | 'caps' | 'ai';
+  import {
+    PILL_GEOMETRY,
+    type IdleVariant,
+    type NotchMode,
+    type PeekVariant
+  } from '../lib/pill';
+
+  export type { IdleVariant, NotchMode, PeekVariant } from '../lib/pill';
 
   interface Props {
     mode: NotchMode;
@@ -25,11 +30,9 @@
     peekVariant: PeekVariant;
     botState: BotState;
     botActive: boolean;
-    step: number;
-    stepCount: number;
   }
 
-  let { mode, idleVariant, peekVariant, botState, botActive, step, stepCount }: Props = $props();
+  let { mode, idleVariant, peekVariant, botState, botActive }: Props = $props();
 
   const PEEKS = {
     battery: {
@@ -91,233 +94,188 @@
     }
   } as const;
 
-  const MODE_LABELS: Record<NotchMode, string> = {
-    mini: 'Mini',
-    idle: 'Idle',
-    media: 'Media',
-    volume: 'Volume',
-    peek: 'Peek',
-    task: 'Reminder',
-    expanded: 'Voice'
-  };
-
-  const MODE_SIZES: Record<NotchMode, string> = {
-    mini: '96×6',
-    idle: '150×30',
-    media: '220×32',
-    volume: '250×34',
-    peek: '320×38',
-    task: '420×60',
-    expanded: '520×265'
-  };
-
-  const PEEK_LABELS: Record<PeekVariant, string> = {
-    battery: 'battery',
-    bluetooth: 'Bluetooth',
-    caps: 'Caps Lock',
-    ai: 'AI quota'
+  const PEEK_STATE_LABELS: Record<PeekVariant, string> = {
+    battery: 'BATTERY',
+    bluetooth: 'BLUETOOTH',
+    caps: 'CAPS LOCK',
+    ai: 'AI QUOTA'
   };
 
   let peek = $derived(PEEKS[peekVariant]);
   let voice = $derived(VOICE[botState]);
-  let caption = $derived(
-    mode === 'idle' && idleVariant === 'reminder'
-      ? 'Idle · next reminder'
-      : mode === 'peek'
-        ? `Peek · ${PEEK_LABELS[peekVariant]}`
-        : mode === 'expanded'
-          ? `Voice · ${botState}`
-          : MODE_LABELS[mode]
+  let geometry = $derived(PILL_GEOMETRY[mode]);
+  let geometryStyle = $derived(
+    `--w:${geometry.width};--h:${geometry.height};--r:${geometry.radius}`
   );
-  let size = $derived(MODE_SIZES[mode]);
+  let stateLabel = $derived(
+    mode === 'idle'
+      ? idleVariant === 'reminder'
+        ? 'IDLE / REMINDER'
+        : 'IDLE / AI READY'
+      : mode === 'peek'
+        ? `PEEK / ${PEEK_STATE_LABELS[peekVariant]}`
+        : mode === 'expanded'
+          ? `VOICE / ${botState.toUpperCase()}`
+          : mode === 'mini'
+            ? 'MINI / 96×6'
+            : mode === 'media'
+              ? 'MEDIA / PLAYING'
+              : mode === 'volume'
+                ? 'VOLUME / 64%'
+                : 'REMINDER / TASK'
+  );
 </script>
 
-<div class="stage-frame" aria-hidden="true">
-  <div class="stage-panel">
-    <div class="stage-panel__edge"></div>
-    <div class="stage-panel__texture"></div>
+<div class="pill-stage" aria-hidden="true" style={geometryStyle}>
+  <span class="pill-stage__label">{stateLabel}</span>
 
-    <div class="notch" data-mode={mode}>
-      <div class="layer layer--idle" class:layer--active={mode === 'idle'}>
-        <div class="idle">
-          <span class="idle__clock">18:59</span>
-          {#if idleVariant === 'reminder'}
-            <span class="idle__reminder">19:30</span>
-          {:else}
-            <img class="idle__mascot" src={pillMascot} alt="" width="26" height="20" />
-          {/if}
-        </div>
+  <div class="notch" data-mode={mode}>
+    <div class="layer layer--idle" class:layer--active={mode === 'idle'}>
+      <div class="idle">
+        <span class="idle__clock">18:59</span>
+        {#if idleVariant === 'reminder'}
+          <span class="idle__reminder">19:30</span>
+        {:else}
+          <img class="idle__mascot" src={pillMascot} alt="" width="26" height="20" />
+        {/if}
       </div>
+    </div>
 
-      <div class="layer layer--media" class:layer--active={mode === 'media'}>
-        <div class="media">
-          <span class="media__art"></span>
-          <span class="eq" aria-hidden="true">
-            <span class="eq__bar eq__bar--1"></span>
-            <span class="eq__bar eq__bar--2"></span>
-            <span class="eq__bar eq__bar--3"></span>
-            <span class="eq__bar eq__bar--4"></span>
+    <div class="layer layer--media" class:layer--active={mode === 'media'}>
+      <div class="media">
+        <span class="media__art"></span>
+        <span class="eq" aria-hidden="true">
+          <span class="eq__bar eq__bar--1"></span>
+          <span class="eq__bar eq__bar--2"></span>
+          <span class="eq__bar eq__bar--3"></span>
+          <span class="eq__bar eq__bar--4"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="layer layer--volume" class:layer--active={mode === 'volume'}>
+      <div class="volume">
+        <img class="volume__icon" src={volumeIcon} alt="" width="15" height="15" />
+        <span class="volume__slider">
+          <span class="volume__track"><span class="volume__fill"></span></span>
+        </span>
+        <span class="volume__readout">64%</span>
+      </div>
+    </div>
+
+    <div class="layer layer--peek" class:layer--active={mode === 'peek'}>
+      <div class="peek">
+        <span class="peek__left">
+          <img class="peek__icon" src={peek.icon} alt="" width="16" height="16" />
+          <span class="peek__label">{peek.label}</span>
+        </span>
+        <span class="peek__value" style:color={peek.color}>{peek.value}</span>
+      </div>
+    </div>
+
+    <div class="layer layer--task" class:layer--active={mode === 'task'}>
+      <div class="task">
+        <span class="task__left">
+          <span class="task__badge">
+            <img src={peekBell} alt="" width="16" height="16" />
+          </span>
+          <span class="task__texts">
+            <span class="task__title">Dentist appointment</span>
+            <span class="task__subtitle">Reminder · 14:30</span>
+          </span>
+        </span>
+        <span class="task__actions">
+          <span class="task__btn task__btn--secondary">+10 min</span>
+          <span class="task__btn task__btn--primary">OK</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="layer layer--expanded" class:layer--active={mode === 'expanded'}>
+      <div class="expanded">
+        <div class="expanded__header">
+          <span class="expanded__clock">19:06 · Fri 11 Dec</span>
+          <span class="expanded__tools">
+            <span class="expanded__tool"><img src={iconMusic} alt="" width="32" height="32" /></span>
+            <span class="expanded__tool"><img src={iconNotes} alt="" width="32" height="32" /></span>
+            <span class="expanded__tool"><img src={iconBell} alt="" width="32" height="32" /></span>
+            <span class="expanded__tool"><img src={iconClock} alt="" width="32" height="32" /></span>
+            <span class="expanded__tool"><img src={iconSettings} alt="" width="32" height="32" /></span>
           </span>
         </div>
-      </div>
 
-      <div class="layer layer--volume" class:layer--active={mode === 'volume'}>
-        <div class="volume">
-          <img class="volume__icon" src={volumeIcon} alt="" width="15" height="15" />
-          <span class="volume__slider">
-            <span class="volume__track"><span class="volume__fill"></span></span>
+        <div class="expanded__voice">
+          <span class="expanded__bot">
+            <VectorBot {botState} active={botActive} />
           </span>
-          <span class="volume__readout">64%</span>
-        </div>
-      </div>
-
-      <div class="layer layer--peek" class:layer--active={mode === 'peek'}>
-        <div class="peek">
-          <span class="peek__left">
-            <img class="peek__icon" src={peek.icon} alt="" width="16" height="16" />
-            <span class="peek__label">{peek.label}</span>
-          </span>
-          <span class="peek__value" style:color={peek.color}>{peek.value}</span>
-        </div>
-      </div>
-
-      <div class="layer layer--task" class:layer--active={mode === 'task'}>
-        <div class="task">
-          <span class="task__left">
-            <span class="task__badge">
-              <img src={peekBell} alt="" width="16" height="16" />
-            </span>
-            <span class="task__texts">
-              <span class="task__title">Dentist appointment</span>
-              <span class="task__subtitle">Reminder · 14:30</span>
-            </span>
-          </span>
-          <span class="task__actions">
-            <span class="task__btn task__btn--secondary">+10 min</span>
-            <span class="task__btn task__btn--primary">OK</span>
-          </span>
-        </div>
-      </div>
-
-      <div class="layer layer--expanded" class:layer--active={mode === 'expanded'}>
-        <div class="expanded">
-          <div class="expanded__header">
-            <span class="expanded__clock">19:06 · Fri 11 Dec</span>
-            <span class="expanded__tools">
-              <span class="expanded__tool"><img src={iconMusic} alt="" width="32" height="32" /></span>
-              <span class="expanded__tool"><img src={iconNotes} alt="" width="32" height="32" /></span>
-              <span class="expanded__tool"><img src={iconBell} alt="" width="32" height="32" /></span>
-              <span class="expanded__tool"><img src={iconClock} alt="" width="32" height="32" /></span>
-              <span class="expanded__tool"><img src={iconSettings} alt="" width="32" height="32" /></span>
+          <div class="expanded__controls">
+            <p class="expanded__transcript">{voice.copy}</p>
+            <span class="voice-pill" class:voice-pill--primary={voice.primary}>
+              {#if voice.dot}
+                <span class="voice-pill__dot" style:background={voice.dot}></span>
+              {/if}
+              {voice.action}
             </span>
           </div>
+        </div>
 
-          <div class="expanded__voice">
-            <span class="expanded__bot">
-              <VectorBot {botState} active={botActive} />
+        <div class="expanded__footer">
+          <span class="expanded__devices">
+            <span class="expanded__chip">
+              <img src={battery} alt="" width="25" height="12" />
+              84%
             </span>
-            <div class="expanded__controls">
-              <p class="expanded__transcript">{voice.copy}</p>
-              <span class="voice-pill" class:voice-pill--primary={voice.primary}>
-                {#if voice.dot}
-                  <span class="voice-pill__dot" style:background={voice.dot}></span>
-                {/if}
-                {voice.action}
-              </span>
-            </div>
-          </div>
-
-          <div class="expanded__footer">
-            <span class="expanded__devices">
-              <span class="expanded__chip">
-                <img src={battery} alt="" width="25" height="12" />
-                84%
-              </span>
-              <span class="expanded__chip">
-                <img src={bluetooth} alt="" width="14" height="14" />
-                Headphones · 68%
-              </span>
+            <span class="expanded__chip">
+              <img src={bluetooth} alt="" width="14" height="14" />
+              Headphones · 68%
             </span>
-            <span class="expanded__volume">
-              <img src={volumeIcon} alt="" width="15" height="15" />
-              <span class="expanded__slider">
-                <span class="expanded__slider-fill"></span>
-              </span>
+          </span>
+          <span class="expanded__volume">
+            <img src={volumeIcon} alt="" width="15" height="15" />
+            <span class="expanded__slider">
+              <span class="expanded__slider-fill"></span>
             </span>
-          </div>
+          </span>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="stage-caption">
-  <span class="stage-caption__state">{caption} <span class="stage-caption__size">{size}</span></span>
-  <span class="stage-caption__progress" aria-hidden="true">
-    {#each Array(stepCount) as _, index (index)}
-      <span class="stage-caption__step" class:stage-caption__step--active={index === step}></span>
-    {/each}
-  </span>
+  <div class="measure">
+    <span class="measure__value">{geometry.width}</span>
+    <span class="measure__line"></span>
+    <span class="measure__side">H {geometry.height} · R {geometry.radius} · GAP {geometry.gap}</span>
+  </div>
 </div>
 
 <style>
-  .stage-frame {
-    width: 100%;
-    container-type: inline-size;
-  }
-
-  .stage-panel {
+  .pill-stage {
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --px: calc(100cqw / 520);
-    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: 100%;
-    aspect-ratio: 520 / 283;
-    overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 24px;
     pointer-events: none;
     user-select: none;
-    background:
-      radial-gradient(48% 38% at 50% 0%, rgba(10, 132, 255, 0.27), transparent 72%),
-      radial-gradient(40% 50% at 82% 100%, rgba(191, 90, 242, 0.09), transparent 72%),
-      #080b0f;
   }
 
-  .stage-panel__edge {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.24) 22%,
-      rgba(255, 255, 255, 0.24) 78%,
-      transparent
-    );
-  }
-
-  .stage-panel__texture {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 0.7px, transparent 0.8px);
-    background-size: calc(22 * var(--px)) calc(22 * var(--px));
-    opacity: 0.16;
-    mask-image: radial-gradient(70% 85% at 50% 18%, #000 0%, transparent 76%);
-    -webkit-mask-image: radial-gradient(70% 85% at 50% 18%, #000 0%, transparent 76%);
+  .pill-stage__label {
+    margin-bottom: 8px;
+    color: #64748b;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 1.2px;
+    line-height: 1;
+    text-transform: uppercase;
   }
 
   .notch {
-    position: absolute;
-    top: calc(6 * var(--px));
-    left: 50%;
-    width: calc(520 * var(--px));
-    height: calc(265 * var(--px));
+    position: relative;
+    width: calc(var(--w) * var(--px));
+    height: calc(var(--h) * var(--px));
     overflow: hidden;
-    transform: translateX(-50%);
-    border-radius: calc(32 * var(--px));
+    border-radius: calc(var(--r) * var(--px));
     background: #000;
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
     contain: layout paint;
@@ -325,16 +283,12 @@
     pointer-events: none;
     user-select: none;
     transition:
-      top 200ms var(--ease),
       width 240ms var(--ease),
       height 240ms var(--ease),
       border-radius 240ms var(--ease);
   }
 
   .notch[data-mode='mini'] {
-    top: 0;
-    width: calc(96 * var(--px));
-    height: calc(6 * var(--px));
     border-radius: 0 0 calc(4 * var(--px)) calc(4 * var(--px));
     box-shadow:
       inset 1px 0 0 rgba(255, 255, 255, 0.12),
@@ -342,40 +296,75 @@
       inset 0 -1px 0 rgba(255, 255, 255, 0.12);
   }
 
-  .notch[data-mode='idle'] {
-    width: calc(150 * var(--px));
-    height: calc(30 * var(--px));
-    border-radius: calc(15 * var(--px));
+  .measure {
+    position: relative;
+    width: calc(var(--w) * var(--px));
+    height: 20px;
+    margin-top: 22px;
   }
 
-  .notch[data-mode='media'] {
-    width: calc(220 * var(--px));
-    height: calc(32 * var(--px));
-    border-radius: calc(16 * var(--px));
+  .measure__line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
   }
 
-  .notch[data-mode='volume'] {
-    width: calc(250 * var(--px));
-    height: calc(34 * var(--px));
-    border-radius: calc(17 * var(--px));
+  .measure__line::before,
+  .measure__line::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    width: 1px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.18);
   }
 
-  .notch[data-mode='peek'] {
-    width: calc(320 * var(--px));
-    height: calc(38 * var(--px));
-    border-radius: calc(19 * var(--px));
+  .measure__line::before {
+    left: 0;
   }
 
-  .notch[data-mode='task'] {
-    width: calc(420 * var(--px));
-    height: calc(60 * var(--px));
-    border-radius: calc(26 * var(--px));
+  .measure__line::after {
+    right: 0;
   }
 
-  .notch[data-mode='expanded'] {
-    width: calc(520 * var(--px));
-    height: calc(265 * var(--px));
-    border-radius: calc(32 * var(--px));
+  .measure__value {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    color: #8fa1b3;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    line-height: 1;
+    transform: translateX(-50%);
+  }
+
+  .measure__side {
+    position: absolute;
+    top: -3px;
+    left: calc(100% + 12px);
+    color: #64748b;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .pill-stage__label {
+      font-size: 8px;
+      letter-spacing: 1px;
+    }
+
+    .measure__side {
+      display: none;
+    }
   }
 
   .layer {
@@ -893,50 +882,4 @@
     background: #fff;
   }
 
-  .stage-caption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-top: 14px;
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .stage-caption__state {
-    color: var(--ink-3);
-  }
-
-  .stage-caption__size {
-    margin-left: 6px;
-    color: var(--ink-4);
-  }
-
-  .stage-caption__progress {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-  }
-
-  .stage-caption__step {
-    width: 18px;
-    height: 2px;
-    border-radius: 1px;
-    background: var(--border);
-    transition: background-color 200ms ease;
-  }
-
-  .stage-caption__step--active {
-    background: var(--accent);
-  }
-
-  @media (max-width: 1023px) {
-    .stage-caption {
-      padding-top: 10px;
-    }
-  }
 </style>

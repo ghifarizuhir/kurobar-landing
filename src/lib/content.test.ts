@@ -29,6 +29,11 @@ describe('site content', () => {
   it('has the expected section counts and image dimensions', () => {
     expect(pillConsole.tabs).toHaveLength(3);
     expect(pillConsole.tabs.map((tab) => tab.key)).toEqual(['collapse', 'ambient', 'voice']);
+    expect(pillConsole.tabs.map((tab) => tab.title)).toEqual([
+      'Small enough to disappear.',
+      'The OS, in a glance.',
+      'One hover from a conversation.'
+    ]);
     expect(bento).toHaveLength(4);
     expect(workflow).toHaveLength(3);
     expect(architecture.rows).toHaveLength(4);

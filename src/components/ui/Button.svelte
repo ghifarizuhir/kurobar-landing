@@ -77,8 +77,8 @@
   }
 
   .btn--muted {
-    background: var(--border);
-    color: var(--ink-3);
+    background: var(--btn-muted-bg, var(--border));
+    color: var(--btn-muted-ink, var(--ink-3));
   }
 
   .btn--light {

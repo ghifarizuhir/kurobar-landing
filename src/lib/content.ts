@@ -133,6 +133,7 @@ export interface PillTab {
   key: 'collapse' | 'ambient' | 'voice';
   index: string;
   label: string;
+  title: string;
   description: string;
   meta: string;
 }
@@ -146,30 +147,33 @@ export const pillConsole: {
   eyebrow: '02 / INTERACTIVE STATES',
   title: 'One pill. Every ambient mode.',
   intro:
-    'The same 150×30 pill collapses, stretches for the OS, and opens into a voice stage. One component, every state.',
+    'The same 150×30 pill collapses, stretches for the OS, and opens into a voice stage. Scroll to move through every state.',
   tabs: [
     {
       key: 'collapse',
       index: '01',
       label: 'Collapse',
+      title: 'Small enough to disappear.',
       description:
-        'Small enough to disappear. The 150×30 pill shows the clock and AI mascot — or the next reminder when one is waiting. Snap it to a 96×6 bar.',
+        'The 150×30 pill shows the clock and AI mascot — or the next reminder when one is waiting. Snap it to a 96×6 bar.',
       meta: '150×30 · 96×6'
     },
     {
       key: 'ambient',
       index: '02',
       label: 'Ambient',
+      title: 'The OS, in a glance.',
       description:
-        'The OS, in a glance. The same pill stretches into a 220×32 media player, 250×34 volume slider, 320×38 battery/Bluetooth/Caps Lock/AI quota peek, or 420×60 reminder.',
+        'The same pill stretches into a 220×32 media player, 250×34 volume slider, 320×38 battery/Bluetooth/Caps Lock/AI quota peek, or 420×60 reminder.',
       meta: '220×32 · 250×34 · 320×38 · 420×60'
     },
     {
       key: 'voice',
       index: '03',
       label: 'Voice',
+      title: 'One hover from a conversation.',
       description:
-        'A voice stage, one hover away. The pill opens into 520×265. VectorBot moves through idle, listening, thinking, speaking, and proactive while the transcript follows.',
+        'The pill opens into 520×265. VectorBot moves through idle, listening, thinking, speaking, and proactive while the transcript follows.',
       meta: '520×265 · 5 VectorBot states'
     }
   ]

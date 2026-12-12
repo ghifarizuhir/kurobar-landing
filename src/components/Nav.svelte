@@ -63,6 +63,19 @@
     backdrop-filter: blur(12px);
   }
 
+  :global(html[data-nav-theme='dark']) .nav {
+    --ink: #f8fafc;
+    --ink-2: #8fa1b3;
+    --ink-3: #8fa1b3;
+    --border: rgba(255, 255, 255, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.2);
+    --btn-muted-bg: rgba(255, 255, 255, 0.08);
+    --btn-muted-ink: #8fa1b3;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(8, 11, 15, 0.86);
+    backdrop-filter: blur(12px);
+  }
+
   .nav__inner {
     display: flex;
     align-items: center;
