@@ -1,0 +1,35 @@
+:root {
+  /* Colors */
+  --bg: #ffffff;
+  --bg-subtle: #f8fafc;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --ink-3: #64748b;
+  --ink-4: #94a3b8;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #0a84ff;
+  --green: #30d158;
+  --dark: #080b0f;
+  --dark-ink: #f8fafc;
+  --dark-ink-2: #8fa1b3;
+  --dark-border: rgba(255, 255, 255, 0.12);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-h1: clamp(40px, 4.2vw, 52px);
+  --text-h2: 30px;
+  --text-h3: 18px;
+  --text-body: 14px;
+  --text-small: 13px;
+  --text-caption: 11px;
+
+  /* Radii */
+  --r-card: 16px;
+  --r-pill: 999px;
+
+  /* Layout */
+  --container: 1200px;
+  --section-pad: 64px;
+}
