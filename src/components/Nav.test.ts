@@ -4,7 +4,7 @@ import Nav from './Nav.svelte';
 import { navLinks, site } from '../lib/content';
 
 describe('Nav', () => {
-  it('renders the brand, links, and coming-soon state', () => {
+  it('renders the brand, links, and primary CTA', () => {
     const { body } = render(Nav);
 
     expect(body).toContain('kurobar');
@@ -16,8 +16,8 @@ describe('Nav', () => {
       expect(body).toContain(`href="${link.href}"`);
     }
 
-    expect(body).toContain('Coming soon');
-    expect(body).toContain('aria-disabled="true"');
-    expect(body).not.toMatch(/<a[^>]*>\s*Coming soon\s*<\/a>/);
+    expect(body).toContain('Star on GitHub');
+    expect(body).toContain(`href="${site.repo}"`);
+    expect(body).not.toContain('Coming soon');
   });
 });

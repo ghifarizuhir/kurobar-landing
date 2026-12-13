@@ -20,6 +20,7 @@
           />
           <Button
             label={footer.secondaryCta.label}
+            href={footer.secondaryCta.href}
             variant={footer.secondaryCta.variant}
             size={footer.secondaryCta.size}
             disabled={footer.secondaryCta.disabled}

@@ -22,6 +22,7 @@
       />
       <Button
         label={hero.secondaryCta.label}
+        href={hero.secondaryCta.href}
         variant={hero.secondaryCta.variant}
         disabled={hero.secondaryCta.disabled}
       />

@@ -43,8 +43,7 @@
     </nav>
 
     <div class="nav__right">
-      <a class="nav__github" href={site.repo}>GitHub</a>
-      <Button label="Coming soon" variant="muted" size="sm" disabled />
+      <Button label="Star on GitHub" href={site.repo} variant="contrast" size="sm" />
     </div>
   </div>
 </header>
@@ -71,6 +70,8 @@
     --border-strong: rgba(255, 255, 255, 0.2);
     --btn-muted-bg: rgba(255, 255, 255, 0.08);
     --btn-muted-ink: #8fa1b3;
+    --btn-contrast-bg: #f8fafc;
+    --btn-contrast-ink: #080b0f;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(8, 11, 15, 0.86);
     backdrop-filter: blur(12px);
@@ -150,20 +151,9 @@
     gap: 18px;
   }
 
-  .nav__github {
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .nav__github:hover {
-    color: var(--ink-3);
-  }
-
   @media (max-width: 1023px) {
     .nav__links,
-    .nav__os,
-    .nav__github {
+    .nav__os {
       display: none;
     }
   }

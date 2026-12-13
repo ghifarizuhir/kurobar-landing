@@ -14,9 +14,10 @@ describe('Hero', () => {
     expect(body).toContain('<h1');
     expect(text).toContain('Star on GitHub');
     expect(body).toContain(`href="${site.repo}"`);
-    expect(text).toContain('Coming soon');
-    expect(body).toContain('aria-disabled="true"');
-    expect(text).toContain('First build is on the way — star the repo to follow along.');
+    expect(text).toContain('Watch releases');
+    expect(body).toContain(`href="${site.releases}"`);
+    expect(text).toContain('No build yet. Watch releases for the first Linux and Windows build.');
+    expect(text).not.toContain('Coming soon');
     expect(body).toContain('role="img"');
     expect(body).toContain(`aria-label="${hero.alt}"`);
     expect(body).toContain('width="1120"');

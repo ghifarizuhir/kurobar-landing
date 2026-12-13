@@ -4,6 +4,11 @@
     "useDefineForClassFields": true,
     "module": "ESNext",
     "moduleResolution": "bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@tauri-apps/api/core": ["src/lib/tauri-stub.ts"],
+      "@tauri-apps/api/event": ["src/lib/tauri-stub.ts"]
+    },
     "resolveJsonModule": true,
     "allowJs": true,
     "checkJs": true,

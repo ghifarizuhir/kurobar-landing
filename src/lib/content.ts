@@ -1,16 +1,9 @@
-import bentoAi from '../assets/figcraft/bento-ai@2x.webp';
-import bentoClick from '../assets/figcraft/bento-click@2x.webp';
-import bentoMedia from '../assets/figcraft/bento-media@2x.webp';
-import bentoNotes from '../assets/figcraft/bento-notes@2x.webp';
 import heroDesktop from '../assets/figcraft/hero-desktop-clean@2x.webp';
 import iconLinux from '../assets/figcraft/icon-linux.svg';
 import iconWindows from '../assets/figcraft/icon-windows.svg';
 import logoMark from '../assets/figcraft/logo-mark.svg';
-import workflowContinue from '../assets/figcraft/workflow-continue@2x.webp';
-import workflowSpeak from '../assets/figcraft/workflow-speak@2x.webp';
-import workflowTrigger from '../assets/figcraft/workflow-trigger@2x.webp';
 
-export type ButtonVariant = 'dark' | 'outline' | 'muted' | 'light' | 'ghost';
+export type ButtonVariant = 'dark' | 'outline' | 'muted' | 'light' | 'ghost' | 'contrast';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface Cta {
@@ -35,15 +28,17 @@ export interface StateCard {
   height: number;
 }
 
-export interface BentoCard extends StateCard {}
+export interface BentoCard {
+  key: 'notes' | 'media' | 'quota' | 'click';
+  title: string;
+  description: string;
+}
 
 export interface WorkflowStep {
-  tag: string;
+  key: 'trigger' | 'speak' | 'continue';
+  index: string;
+  label: string;
   body: string;
-  image: string;
-  alt: string;
-  width: number;
-  height: number;
 }
 
 export interface SpecRow {
@@ -69,7 +64,7 @@ export const site: {
 };
 
 export const navLinks: NavLink[] = [
-  { label: 'Features', href: '#features' },
+  { label: 'Features', href: '#bento' },
   { label: 'Workflow', href: '#workflow' },
   { label: 'Specs', href: '#specs' },
   { label: 'Docs', href: site.docs }
@@ -101,12 +96,12 @@ export const hero: {
   width: number;
   height: number;
 } = {
-  eyebrow: 'Tauri v2 · Rust · Voice-First Desktop Overlay',
+  eyebrow: 'Dynamic Island-style overlay for Linux & Windows',
   headline: 'Stay in flow. Let the notch handle the rest.',
-  sub: 'A weightless 560×284px desktop overlay for Linux & Windows. Voice notes, reminders, media control, and live AI quota—always one glance away.',
+  sub: 'Ask for a note or reminder without leaving the window you’re in. Music, battery, and AI limits sit in the same pill.',
   primaryCta: { label: 'Star on GitHub', href: site.repo, variant: 'dark' },
-  secondaryCta: { label: 'Coming soon', variant: 'outline', disabled: true },
-  note: 'First build is on the way — star the repo to follow along.',
+  secondaryCta: { label: 'Watch releases', href: site.releases, variant: 'outline' },
+  note: 'No build yet. Watch releases for the first Linux and Windows build.',
   image: heroDesktop,
   alt: 'kurobar notch demo cycling through expanded voice mode, 150×30 pill, and 96×6 mini bar over a desktop workspace',
   width: 1120,
@@ -138,16 +133,49 @@ export interface PillTab {
   meta: string;
 }
 
+export const voiceCopy = {
+  idle: {
+    copy: '“Hey, what’s on my schedule today?”',
+    action: 'Hold or Click to Talk',
+    dot: 'var(--accent)',
+    primary: false
+  },
+  listening: {
+    copy: 'Listening… release or click to send',
+    action: 'Release / Send',
+    dot: '#ffffff',
+    primary: true
+  },
+  thinking: {
+    copy: 'Processing voice…',
+    action: 'Cancel',
+    dot: '#bf5af2',
+    primary: false
+  },
+  speaking: {
+    copy: '“Dentist is at 14:30. Claude quota is at 38%.”',
+    action: 'Stop (Barge-in)',
+    dot: '',
+    primary: false
+  },
+  proactive: {
+    copy: 'Dentist in 15 min. Read aloud or snooze?',
+    action: 'Speak',
+    dot: '',
+    primary: true
+  }
+} as const;
+
 export const pillConsole: {
   eyebrow: string;
   title: string;
   intro: string;
   tabs: PillTab[];
 } = {
-  eyebrow: '02 / INTERACTIVE STATES',
-  title: 'One pill. Every ambient mode.',
+  eyebrow: '02 / ONE PILL',
+  title: 'One pill. From glance to conversation.',
   intro:
-    'The same 150×30 pill collapses, stretches for the OS, and opens into a voice stage. Scroll to move through every state.',
+    'It shrinks to a line, stretches into a media player, volume slider, or battery peek, and opens into a voice stage. Scroll through the states.',
   tabs: [
     {
       key: 'collapse',
@@ -155,7 +183,7 @@ export const pillConsole: {
       label: 'Collapse',
       title: 'Small enough to disappear.',
       description:
-        'The 150×30 pill shows the clock and AI mascot — or the next reminder when one is waiting. Snap it to a 96×6 bar.',
+        'The 150×30 pill shows the clock and AI mascot, or the next reminder when one is waiting. Snap it to a 96×6 bar.',
       meta: '150×30 · 96×6'
     },
     {
@@ -164,7 +192,7 @@ export const pillConsole: {
       label: 'Ambient',
       title: 'The OS, in a glance.',
       description:
-        'The same pill stretches into a 220×32 media player, 250×34 volume slider, 320×38 battery/Bluetooth/Caps Lock/AI quota peek, or 420×60 reminder.',
+        'Control music and check the battery without opening a panel.',
       meta: '220×32 · 250×34 · 320×38 · 420×60'
     },
     {
@@ -173,71 +201,53 @@ export const pillConsole: {
       label: 'Voice',
       title: 'One hover from a conversation.',
       description:
-        'The pill opens into 520×265. VectorBot moves through idle, listening, thinking, speaking, and proactive while the transcript follows.',
-      meta: '520×265 · 5 VectorBot states'
+        'The pill opens into a voice stage. The bot listens, thinks, speaks, and reacts while the transcript follows.',
+      meta: '520×265 · 5 voice states'
     }
   ]
 };
 
 export const bento: BentoCard[] = [
   {
-    title: 'Voice-First Notes & Active Reminders',
-    description: 'Dictate directly into structured SQLite cards, 1-click copy, inline edit & due badges.',
-    image: bentoNotes,
-    alt: 'kurobar notes panel with dictated note cards and reminders',
-    width: 538,
-    height: 287
+    key: 'notes',
+    title: 'Notes that start as speech',
+    description: 'Dictate a thought and get a structured card with due dates, copy, and inline edits.'
   },
   {
-    title: 'Media + Cover-Art Wash',
-    description: 'MPRIS2 & WinRT SMTC playback with adaptive backdrop.',
-    image: bentoMedia,
-    alt: 'kurobar media player with Midnight City cover-art wash',
-    width: 538,
-    height: 287
+    key: 'media',
+    title: 'Music without the player window',
+    description: 'Control playback from the pill. Cover art tints the overlay to match.'
   },
   {
-    title: 'Real-Time AI Quota HUD',
-    description: 'OpenRouter key limits + Claude, Codex & Gemini session tracking.',
-    image: bentoAi,
-    alt: 'kurobar AI usage panel with Claude Code quota ring',
-    width: 538,
-    height: 287
+    key: 'quota',
+    title: 'AI limits before they hit',
+    description: 'Live usage for OpenRouter, Claude, Codex, and Gemini in one glance.'
   },
   {
-    title: 'OS-Native Click-Through & Focus Discipline',
-    description: 'GDK region masking on Linux & SetWindowRgn on Windows. 265ms GPU-composited motion.',
-    image: bentoClick,
-    alt: 'kurobar transparent window click-through diagram',
-    width: 538,
-    height: 271
+    key: 'click',
+    title: 'Clicks go through',
+    description: 'Clicks pass through to the app underneath. The overlay doesn’t take focus.'
   }
 ];
 
 export const workflow: WorkflowStep[] = [
   {
-    tag: '01 · TRIGGER',
-    body: 'Tap the top-center pill or trigger voice without leaving your active window.',
-    image: workflowTrigger,
-    alt: 'kurobar idle pill with clock',
-    width: 339,
-    height: 120
+    key: 'trigger',
+    index: '01',
+    label: 'TRIGGER',
+    body: 'Click the top-center pill or hold to talk. Your active window stays active.'
   },
   {
-    tag: '02 · SPEAK',
-    body: 'Gemini 2.5 Flash Lite processes intent and Edge-TTS replies with natural voice.',
-    image: workflowSpeak,
-    alt: 'kurobar listening state with microphone',
-    width: 339,
-    height: 120
+    key: 'speak',
+    index: '02',
+    label: 'SPEAK',
+    body: 'Ask for a reminder or a note. It replies out loud and captures the request.'
   },
   {
-    tag: '03 · CONTINUE',
-    body: 'Notes & reminders persist to SQLite; notch collapses back to 150×30px or 96×6px.',
-    image: workflowContinue,
-    alt: 'kurobar reminder saved pill',
-    width: 339,
-    height: 120
+    key: 'continue',
+    index: '03',
+    label: 'CONTINUE',
+    body: 'The reminder is saved and the pill collapses back to a line. It’s there next time.'
   }
 ];
 
@@ -254,7 +264,7 @@ export const architecture: {
   eyebrow: '05 / ARCHITECTURE',
   title: 'Engineered to be invisible.',
   description:
-    'Built with Tauri v2 (Rust) and Svelte 5 for minimal memory footprint, native OS telemetry, and zero X11 window teleport glitches.',
+    'Built with Tauri v2 (Rust) and Svelte 5. One 560×284 transparent window, native OS integration, and no window teleporting on X11.',
   stackLabel: 'NATIVE STACK',
   chips: ['TAURI 2.0', 'SVELTE 5', 'SQLITE'],
   specLabel: 'SYSTEM SPEC',
@@ -277,13 +287,13 @@ export const footer: {
   copyright: string;
   links: NavLink[];
 } = {
-  eyebrow: 'GET STARTED',
-  headline: 'Ready to declutter your desktop?',
+  eyebrow: 'FOLLOW THE BUILD',
+  headline: 'Your next note is one glance away.',
   primaryCta: { label: 'Star on GitHub', href: site.repo, variant: 'light', size: 'lg' },
-  secondaryCta: { label: 'Coming soon', variant: 'ghost', size: 'lg', disabled: true },
-  meta: 'FREE & OPEN SOURCE · LINUX + WINDOWS',
-  brandMeta: 'OPEN SOURCE DESKTOP OVERLAY',
-  copyright: 'kurobar · Open Source Desktop Overlay',
+  secondaryCta: { label: 'Watch releases', href: site.releases, variant: 'ghost', size: 'lg' },
+  meta: 'MIT licensed for Linux and Windows. First build in progress.',
+  brandMeta: 'TAURI + SVELTE',
+  copyright: '© 2026 kurobar',
   links: [
     { label: 'GitHub', href: site.repo },
     { label: 'Design System', href: site.designSystem },

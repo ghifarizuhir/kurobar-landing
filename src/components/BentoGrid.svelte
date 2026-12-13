@@ -1,26 +1,48 @@
 <script lang="ts">
   import { bento } from '../lib/content';
   import SectionHeader from './ui/SectionHeader.svelte';
+  import BentoFrame from './bento/BentoFrame.svelte';
+  import BentoShell from './bento/BentoShell.svelte';
+  import BentoNotes from './bento/BentoNotes.svelte';
+  import BentoMedia from './bento/BentoMedia.svelte';
+  import BentoQuota from './bento/BentoQuota.svelte';
+  import BentoClickThrough from './bento/BentoClickThrough.svelte';
 </script>
 
-<section class="section bento">
+<section class="section bento" id="bento">
   <div class="container bento__inner">
-    <SectionHeader eyebrow="03 / PRODUCTIVITY BENTO" title="Voice-first capture, zero clutter" />
+    <SectionHeader eyebrow="03 / EVERYDAY" title="Your desktop, minus the detours." />
 
     <div class="bento__grid">
-      {#each bento as card, index (card.title)}
-        <article class="bento-card hover-lift">
-          <h3 class="bento-card__title">{card.title}</h3>
-          <p class="bento-card__description">{card.description}</p>
-          <div class="bento-card__media" class:bento-card__media--click={index === 3}>
-            <img
-              src={card.image}
-              alt={card.alt}
-              width={card.width}
-              height={card.height}
-              loading="lazy"
-            />
-          </div>
+      {#each bento as card (card.key)}
+        <article class="bento-cell">
+          <BentoFrame
+            variant={card.key === 'click' ? 'diagram' : 'shell'}
+            wash={card.key === 'media'}
+          >
+            {#snippet children(active)}
+              {#if card.key === 'notes'}
+                <BentoShell activeTool="notes">
+                  <BentoNotes {active} />
+                </BentoShell>
+              {:else if card.key === 'media'}
+                <BentoShell activeTool="media">
+                  <BentoMedia {active} />
+                </BentoShell>
+              {:else if card.key === 'quota'}
+                <BentoShell activeTool="ai">
+                  <BentoQuota {active} />
+                </BentoShell>
+              {:else}
+                <BentoClickThrough {active} />
+              {/if}
+            {/snippet}
+          </BentoFrame>
+
+          <p class="fcap">
+            <b>{card.title}</b>
+            <span class="fcap__body">{card.description}</span>
+          </p>
         </article>
       {/each}
     </div>
@@ -28,65 +50,71 @@
 </section>
 
 <style>
-  .bento {
-    padding-block: 64px;
-  }
-
   .bento__inner {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 40px;
   }
 
   .bento__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    gap: clamp(48px, 5vw, 64px) clamp(32px, 4vw, 56px);
   }
 
-  .bento-card {
+  .bento-cell {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    min-height: 396px;
-    padding: 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-card);
-    background: var(--bg);
+    gap: 20px;
+    min-width: 0;
   }
 
-  .bento-card__title {
-    color: var(--ink);
-    font-size: 18px;
-    font-weight: 700;
-    letter-spacing: -0.2px;
-    line-height: 1.3;
-  }
-
-  .bento-card__description {
-    color: var(--ink-3);
-    font-size: 13px;
-    line-height: 1.6;
-  }
-
-  .bento-card__media {
-    margin-top: auto;
-  }
-
-  .bento-card__media img {
+  /* Section 02 caption voice: bold lead + muted sentence. */
+  .fcap {
     width: 100%;
-    height: auto;
-    aspect-ratio: 538 / 287;
-    object-fit: contain;
+    max-width: 680px;
+    margin: 0 auto;
+    color: var(--ink-3);
+    font-size: clamp(17px, 1.8vw, 21px);
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
   }
 
-  .bento-card__media--click img {
-    aspect-ratio: 538 / 271;
+  .fcap b {
+    display: block;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .fcap__body {
+    display: block;
   }
 
   @media (max-width: 1023px) {
     .bento__grid {
       grid-template-columns: 1fr;
+      max-width: 680px;
+      margin-inline: auto;
+      gap: 48px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .bento__inner {
+      gap: 32px;
+    }
+
+    .bento__grid {
+      gap: 40px;
+    }
+
+    .bento-cell {
+      gap: 16px;
+    }
+
+    .fcap {
+      font-size: 16px;
     }
   }
 </style>

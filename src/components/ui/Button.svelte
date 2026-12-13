@@ -92,6 +92,11 @@
     color: var(--dark-ink);
   }
 
+  .btn--contrast {
+    background: var(--btn-contrast-bg, var(--ink));
+    color: var(--btn-contrast-ink, #fff);
+  }
+
   .btn[aria-disabled='true'] {
     cursor: not-allowed;
     opacity: 0.7;

@@ -13,9 +13,9 @@ describe('Button', () => {
     expect(body).toContain(`href="${site.repo}"`);
   });
 
-  it('renders a disabled span for Coming soon', () => {
+  it('renders a disabled span when disabled', () => {
     const { body } = render(Button, {
-      props: { label: 'Coming soon', disabled: true }
+      props: { label: 'Disabled action', disabled: true }
     });
 
     expect(body).not.toContain('<a');

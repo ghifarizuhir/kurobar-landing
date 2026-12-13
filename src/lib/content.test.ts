@@ -14,19 +14,22 @@ describe('site content', () => {
   it('uses the canonical links and anchor labels', () => {
     expect(site.repo).toBe('https://github.com/ghifarizuhir/kurobar');
     expect(navLinks.map((link) => link.label)).toEqual(['Features', 'Workflow', 'Specs', 'Docs']);
-    expect(navLinks.slice(0, 3).map((link) => link.href)).toEqual(['#features', '#workflow', '#specs']);
+    expect(navLinks.slice(0, 3).map((link) => link.href)).toEqual(['#bento', '#workflow', '#specs']);
   });
 
-  it('keeps the GitHub primary CTA and the coming-soon secondary CTA', () => {
+  it('keeps the GitHub primary CTA and links both secondary CTAs to releases', () => {
     expect(hero.primaryCta.label).toBe('Star on GitHub');
     expect(hero.primaryCta.href).toBe(site.repo);
-    expect(hero.secondaryCta.disabled).toBe(true);
-    expect(hero.secondaryCta.label).toBe('Coming soon');
+    expect(hero.secondaryCta.label).toBe('Watch releases');
+    expect(hero.secondaryCta.href).toBe(site.releases);
+    expect(hero.secondaryCta.disabled).toBeUndefined();
     expect(footer.primaryCta.label).toBe('Star on GitHub');
-    expect(footer.secondaryCta.disabled).toBe(true);
+    expect(footer.secondaryCta.label).toBe('Watch releases');
+    expect(footer.secondaryCta.href).toBe(site.releases);
+    expect(footer.secondaryCta.disabled).toBeUndefined();
   });
 
-  it('has the expected section counts and image dimensions', () => {
+  it('has the expected section counts and content', () => {
     expect(pillConsole.tabs).toHaveLength(3);
     expect(pillConsole.tabs.map((tab) => tab.key)).toEqual(['collapse', 'ambient', 'voice']);
     expect(pillConsole.tabs.map((tab) => tab.title)).toEqual([
@@ -35,12 +38,11 @@ describe('site content', () => {
       'One hover from a conversation.'
     ]);
     expect(bento).toHaveLength(4);
+    expect(bento.map((card) => card.key)).toEqual(['notes', 'media', 'quota', 'click']);
     expect(workflow).toHaveLength(3);
+    expect(workflow.map((step) => step.key)).toEqual(['trigger', 'speak', 'continue']);
     expect(architecture.rows).toHaveLength(4);
     expect(hero.width).toBe(1120);
     expect(hero.height).toBe(640);
-    expect(bento[3].height).toBe(271);
-    expect(workflow[0].width).toBe(339);
-    expect(workflow[0].height).toBe(120);
   });
 });

@@ -8,15 +8,16 @@ describe('Footer', () => {
     const { body } = render(Footer);
     const text = body.replaceAll('&amp;', '&');
 
-    expect(text).toContain('GET STARTED');
+    expect(text).toContain('FOLLOW THE BUILD');
     expect(text).toContain(footer.headline);
     expect(text).toContain('Star on GitHub');
     expect(body).toContain(`href="${site.repo}"`);
-    expect(text).toContain('Coming soon');
-    expect(body).toContain('aria-disabled="true"');
-    expect(text).toContain('FREE & OPEN SOURCE · LINUX + WINDOWS');
+    expect(text).toContain('Watch releases');
+    expect(body).toContain(`href="${site.releases}"`);
+    expect(text).toContain('MIT licensed for Linux and Windows. First build in progress.');
+    expect(text).not.toContain('Coming soon');
     expect(text).toContain('kurobar');
-    expect(text).toContain('OPEN SOURCE DESKTOP OVERLAY');
+    expect(text).toContain('TAURI + SVELTE');
     expect(text).toContain(footer.copyright);
 
     for (const link of footer.links) {

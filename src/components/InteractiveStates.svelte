@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { pillConsole } from '../lib/content';
-  import PillStage from './PillStage.svelte';
+  import NotchLive from './NotchLive.svelte';
+  // Unsplash photo by BoliviaInteligente (Unsplash License, free for commercial use).
+  import blueAbstract from '../assets/figcraft/blue-abstract@2x.webp';
   import SectionHeader from './ui/SectionHeader.svelte';
-  import type { BotState } from './VectorBot.svelte';
   import type { IdleVariant, NotchMode, PeekVariant } from '../lib/pill';
+  import type { IconName } from '../../../app/src/components/Icon.svelte';
 
   type ActKey = 'collapse' | 'ambient' | 'voice';
 
@@ -12,7 +14,6 @@
     mode: NotchMode;
     idleVariant?: IdleVariant;
     peekVariant?: PeekVariant;
-    botState?: BotState;
   }
 
   interface Act {
@@ -38,11 +39,11 @@
       { mode: 'task' }
     ],
     voice: [
-      { mode: 'expanded', botState: 'idle' },
-      { mode: 'expanded', botState: 'listening' },
-      { mode: 'expanded', botState: 'thinking' },
-      { mode: 'expanded', botState: 'speaking' },
-      { mode: 'expanded', botState: 'proactive' }
+      { mode: 'expanded' },
+      { mode: 'expanded' },
+      { mode: 'expanded' },
+      { mode: 'expanded' },
+      { mode: 'expanded' }
     ]
   };
 
@@ -50,6 +51,13 @@
     ...tab,
     steps: STEPS[tab.key]
   }));
+  const PEEKS: Record<PeekVariant, { icon: IconName; label: string; value: string; accentColor: string }> = {
+    battery: { icon: 'battery-bolt', label: 'Battery Charging', value: '84%', accentColor: 'var(--status-green)' },
+    bluetooth: { icon: 'bluetooth', label: 'Headphones', value: '68%', accentColor: 'var(--accent)' },
+    caps: { icon: 'capslock', label: 'Caps Lock on', value: 'ABC', accentColor: 'var(--status-amber)' },
+    ai: { icon: 'sparkles-ai', label: 'Claude Quota', value: '86%', accentColor: 'var(--status-amber)' }
+  };
+
   const ACT_COUNT = ACTS.length;
   const NAV_HEIGHT = 72;
   const STEP_HYSTERESIS = 0.06;
@@ -59,19 +67,17 @@
   let stickyEl = $state<HTMLElement | undefined>();
 
   let reduced = $state(false);
+  let mobile = $state(false);
   let inView = $state(true);
   let visible = $state(true);
   let progress = $state(0);
+  let notchScale = $state(1);
   let activeActIndex = $state(0);
   let stepIndex = $state(0);
 
   let mode = $state<NotchMode>('idle');
   let idleVariant = $state<IdleVariant>('mascot');
   let peekVariant = $state<PeekVariant>('battery');
-  let botState = $state<BotState>('idle');
-
-  let botActive = $derived(activeActIndex === 2 && inView && visible && !reduced);
-  let progressLabel = $derived(String(Math.round(progress * 100)).padStart(2, '0'));
 
   function clamp(value: number, min: number, max: number): number {
     return Math.min(Math.max(value, min), max);
@@ -84,7 +90,6 @@
     mode = step.mode;
     idleVariant = step.idleVariant ?? 'mascot';
     peekVariant = step.peekVariant ?? 'battery';
-    botState = step.botState ?? 'idle';
   }
 
   function updateStep(p: number) {
@@ -111,8 +116,13 @@
   function update() {
     if (!sectionEl) return;
 
+    // Keep the expanded shell a small window on the desktop, not a billboard.
+    notchScale = mobile
+      ? Math.min(0.62, window.innerWidth / 640)
+      : clamp((window.innerWidth - 64) / 900, 1, 1.2);
+
     const sectionRect = sectionEl.getBoundingClientRect();
-    const dark = sectionRect.top <= NAV_HEIGHT + 2 && sectionRect.bottom > NAV_HEIGHT;
+    const dark = sectionRect.top <= NAV_HEIGHT + 2 && sectionRect.bottom > NAV_HEIGHT + 8;
     document.documentElement.dataset.navTheme = dark ? 'dark' : 'light';
 
     if (!scrollEl) return;
@@ -126,24 +136,11 @@
     updateStep(p);
   }
 
-  function scrollToAct(index: number) {
-    if (!scrollEl) return;
-
-    const rect = scrollEl.getBoundingClientRect();
-    const stickyHeight = Math.max(1, window.innerHeight - NAV_HEIGHT);
-    const distance = Math.max(1, rect.height - stickyHeight);
-    const top =
-      window.scrollY + rect.top - NAV_HEIGHT + (index / ACT_COUNT) * distance + 8;
-
-    window.scrollTo({
-      top,
-      behavior: reduced ? 'auto' : 'smooth'
-    });
-  }
-
   onMount(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const narrow = window.matchMedia('(max-width: 767px)');
     reduced = motion.matches;
+    mobile = narrow.matches;
     visible = !document.hidden;
 
     let raf = 0;
@@ -168,6 +165,10 @@
       });
     };
 
+    const onNarrowChange = () => {
+      mobile = narrow.matches;
+    };
+
     const observer =
       typeof IntersectionObserver === 'undefined' || !stickyEl
         ? null
@@ -184,6 +185,7 @@
     window.addEventListener('resize', onScroll);
     document.addEventListener('visibilitychange', onVisibilityChange);
     motion.addEventListener('change', onMotionChange);
+    narrow.addEventListener('change', onNarrowChange);
 
     update();
     if (reduced) void tick().then(update);
@@ -195,6 +197,7 @@
       window.removeEventListener('resize', onScroll);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       motion.removeEventListener('change', onMotionChange);
+      narrow.removeEventListener('change', onNarrowChange);
       delete document.documentElement.dataset.navTheme;
     };
   });
@@ -203,8 +206,6 @@
 </script>
 
 <section class="states" id="features" bind:this={sectionEl}>
-  <div class="states__atmosphere" aria-hidden="true"></div>
-
   <div class="container states__head">
     <SectionHeader
       eyebrow={pillConsole.eyebrow}
@@ -220,73 +221,57 @@
       {#each ACTS as act, index (act.key)}
         {@const step = staticSteps[index]}
         <article class="static-act">
-          <div class="static-act__stage">
-            <PillStage
-              mode={step.mode}
-              idleVariant={step.idleVariant ?? 'mascot'}
-              peekVariant={step.peekVariant ?? 'battery'}
-              botState={step.botState ?? 'idle'}
-              botActive={false}
-            />
+          <div class="static-act__stage" data-mode={step.mode}>
+            <div class="film film--static">
+              <img class="film__wall" src={blueAbstract} alt="" aria-hidden="true" loading="lazy" />
+              <div class="film__scrim" aria-hidden="true"></div>
+              <div class="film__notch">
+                <NotchLive
+                  state={step.mode}
+                  idleReminder={step.idleVariant === 'reminder' ? '19:30' : null}
+                  peek={PEEKS[step.peekVariant ?? 'battery']}
+                />
+              </div>
+            </div>
           </div>
-          <div class="static-act__copy">
-            <p class="act-copy__eyebrow">{act.index} / {act.label}</p>
-            <h3 class="act-copy__title">{act.title}</h3>
-            <p class="act-copy__body">{act.description}</p>
-            <p class="act-copy__spec">{act.meta}</p>
-          </div>
+          <p class="fcap on"><b>{act.title}</b> {act.description}</p>
         </article>
       {/each}
     </div>
   {:else}
     <div class="states__scroll" bind:this={scrollEl}>
       <div class="states__sticky" bind:this={stickyEl}>
-        <div class="states__meta" aria-hidden="true">
-          <span>Pinned stage</span>
-          <span class="states__meta-progress">Scroll {progressLabel}%</span>
+        <div class="display">
+          <span class="display__cam" aria-hidden="true"></span>
+          <div class="film" data-mode={mode} style:--amb-y={`${progress * -48}px`}>
+            <img
+              class="film__wall"
+              src={blueAbstract}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+            />
+            <div class="film__scrim" aria-hidden="true"></div>
+            <div class="film__notch" style:transform={`scale(${notchScale})`}>
+              <NotchLive
+                state={mode}
+                idleReminder={idleVariant === 'reminder' ? '19:30' : null}
+                peek={PEEKS[peekVariant]}
+              />
+            </div>
+          </div>
         </div>
 
-        <div class="states__pill">
-          <PillStage {mode} {idleVariant} {peekVariant} {botState} {botActive} />
-        </div>
-
-        <div class="states__copy">
+        <div class="fcaps" aria-live="polite">
           {#each ACTS as act, index (act.key)}
-            <div
-              class="act-copy"
-              class:act-copy--active={activeActIndex === index}
+            <p
+              class="fcap"
+              class:on={activeActIndex === index}
               aria-hidden={activeActIndex === index ? undefined : 'true'}
             >
-              <p class="act-copy__eyebrow">{act.index} / {act.label}</p>
-              <h3 class="act-copy__title">{act.title}</h3>
-              <p class="act-copy__body">{act.description}</p>
-              <p class="act-copy__spec">{act.meta}</p>
-            </div>
+              <b>{act.title}</b> {act.description}
+            </p>
           {/each}
-        </div>
-
-        <div class="states__rail">
-          <div class="rail__labels">
-            {#each ACTS as act, index (act.key)}
-              <button
-                type="button"
-                class="rail__label"
-                class:rail__label--active={activeActIndex === index}
-                aria-current={activeActIndex === index ? 'step' : undefined}
-                onclick={() => scrollToAct(index)}
-              >
-                {act.index} / {act.label.toUpperCase()}
-              </button>
-            {/each}
-          </div>
-          <div class="rail__track" aria-hidden="true">
-            <span class="rail__tick" style:left="0%"></span>
-            <span class="rail__tick" style:left="33.333%"></span>
-            <span class="rail__tick" style:left="66.666%"></span>
-            <span class="rail__tick" style:left="100%"></span>
-            <span class="rail__fill" style:width={`${progress * 100}%`}></span>
-            <span class="rail__marker" style:left={`${progress * 100}%`}></span>
-          </div>
         </div>
       </div>
     </div>
@@ -297,34 +282,10 @@
   .states {
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     scroll-margin-top: 72px;
-    --px: 1px;
     position: relative;
     isolation: isolate;
     background: #080b0f;
     color: var(--dark-ink);
-  }
-
-  .states__atmosphere {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    overflow: hidden;
-    pointer-events: none;
-    background:
-      radial-gradient(58% 34% at 50% 0%, rgba(10, 132, 255, 0.16), transparent 72%),
-      radial-gradient(42% 42% at 76% 62%, rgba(191, 90, 242, 0.07), transparent 72%);
-  }
-
-  .states__atmosphere::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-    background-size: 120px 120px;
-    mask-image: radial-gradient(72% 66% at 50% 18%, #000 0%, transparent 82%);
-    -webkit-mask-image: radial-gradient(72% 66% at 50% 18%, #000 0%, transparent 82%);
   }
 
   .states__head,
@@ -354,171 +315,173 @@
     height: 360vh;
   }
 
+  /* Oversized sticky stage: window is wider than the viewport and cropped. */
   .states__sticky {
     position: sticky;
     top: 72px;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 4vh, 44px);
     height: calc(100svh - 72px);
-    padding: 24px 0;
+    overflow: hidden;
+    background:
+      radial-gradient(54% 44% at 50% 0%, rgba(72, 98, 255, 0.16), transparent 70%),
+      radial-gradient(38% 30% at 16% 12%, rgba(191, 90, 242, 0.07), transparent 72%),
+      #06080c;
   }
 
-  .states__meta {
+  /* Gradient overlay: the window bottom dissolves into the caption, no black box. */
+  .states__sticky::after {
+    content: '';
     position: absolute;
-    top: 20px;
-    right: max(24px, calc((100vw - 1200px) / 2));
-    display: flex;
-    gap: 18px;
-    color: #64748b;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 1.2px;
-    line-height: 1;
-    text-transform: uppercase;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    height: 54%;
+    background: linear-gradient(
+      180deg,
+      rgba(4, 7, 12, 0) 0%,
+      rgba(4, 7, 12, 0.32) 34%,
+      rgba(4, 7, 12, 0.76) 68%,
+      rgba(4, 7, 12, 0.96) 100%
+    );
+    pointer-events: none;
   }
 
-  .states__meta-progress {
-    color: var(--accent);
+  .display {
+    position: relative;
+    flex: 0 0 auto;
+    width: 132vw;
+    height: clamp(420px, 58vh, 560px);
+    overflow: hidden;
+    border-radius: 30px;
+    background: linear-gradient(180deg, #4a4d56 0, #2b2d34 12px, #1a1b20 74%, #15161a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 -28px 80px -32px rgba(96, 120, 255, 0.42),
+      0 40px 100px -30px rgba(0, 0, 0, 0.9);
   }
 
-  .states__pill {
-    --px: clamp(0.55px, calc((100vw - 64px) / 900), 1.5px);
+  .display::before {
+    content: '';
+    position: absolute;
+    inset: 2px 2px 0;
+    border-radius: 28px 28px 0 0;
+    background: #050506;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  }
+
+  .display__cam {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    z-index: 4;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 40%, #2b3a55, #0b0f18 72%);
+    box-shadow: 0 0 0 1.5px #0c0d10;
+  }
+
+  .film {
+    position: absolute;
+    inset: 17px 16px 0;
+    overflow: hidden;
+    border-radius: 14px 14px 0 0;
+    background: #080b0f;
+  }
+
+  .film__wall {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    transform: translate3d(0, calc(var(--amb-y, 0px) * 0.5), 0) scale(1.15);
+    filter: brightness(0.9) saturate(1.04) contrast(1.02);
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .film__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(
+      120% 88% at 50% 6%,
+      transparent 55%,
+      rgba(3, 5, 10, 0.32) 100%
+    );
+    pointer-events: none;
+  }
+
+  .film__notch {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
     display: flex;
     justify-content: center;
     width: 100%;
-    margin-top: 18px;
+    transform-origin: top center;
   }
 
-  .states__copy {
+  .film--static {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 230px;
+    border: 10px solid #050506;
+    border-radius: 20px;
+    box-shadow:
+      0 0 0 2px #2c2e35,
+      0 0 0 3px rgba(255, 255, 255, 0.05),
+      0 26px 60px -28px rgba(0, 0, 0, 0.9);
+  }
+
+  .film--static .film__notch {
+    transform: scale(0.75);
+  }
+
+  /* Caption below the window, like Nusa: bold lead + muted sentence. */
+  .fcaps {
+    position: relative;
+    z-index: 2;
     display: grid;
-    width: min(760px, 100% - 48px);
-    margin-top: auto;
-    padding-top: 24px;
+    flex: 0 0 auto;
+    width: min(760px, calc(100% - 48px));
     text-align: center;
   }
 
-  .act-copy {
+  .fcap {
     grid-area: 1 / 1;
+    max-width: 760px;
+    margin: 0 auto;
+    color: var(--dark-ink-2);
+    font-size: clamp(17px, 1.8vw, 21px);
+    line-height: 1.5;
+    text-wrap: balance;
     opacity: 0;
     transform: translateY(10px);
-    pointer-events: none;
     transition:
-      opacity 0.35s ease,
-      transform 0.35s var(--ease);
+      opacity 0.5s ease,
+      transform 0.7s var(--ease);
   }
 
-  .act-copy--active {
+  .fcap.on {
     opacity: 1;
     transform: none;
   }
 
-  .act-copy__eyebrow {
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 1.4px;
-    line-height: 1.2;
-    text-transform: uppercase;
-  }
-
-  .act-copy__title {
-    margin-top: 10px;
+  .fcap b {
     color: var(--dark-ink);
-    font-size: clamp(30px, 3.2vw, 40px);
-    font-weight: 700;
-    letter-spacing: -1px;
-    line-height: 1.1;
-  }
-
-  .act-copy__body {
-    max-width: 640px;
-    margin: 14px auto 0;
-    color: var(--dark-ink-2);
-    font-size: 15px;
-    line-height: 1.65;
-  }
-
-  .act-copy__spec {
-    margin-top: 18px;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-    text-transform: uppercase;
-  }
-
-  .states__rail {
-    width: min(1200px, 100% - 48px);
-    margin-top: 18px;
-  }
-
-  .rail__labels {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .rail__label {
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #64748b;
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 1.2px;
-    line-height: 1.2;
-    text-align: left;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: color 0.2s ease;
-  }
-
-  .rail__label:hover {
-    color: var(--dark-ink-2);
-  }
-
-  .rail__label--active {
-    color: var(--dark-ink);
-  }
-
-  .rail__track {
-    position: relative;
-    height: 1px;
-    margin-top: 10px;
-    background: rgba(255, 255, 255, 0.1);
-  }
-
-  .rail__tick {
-    position: absolute;
-    top: -3px;
-    width: 1px;
-    height: 7px;
-    background: rgba(255, 255, 255, 0.1);
-    transform: translateX(-50%);
-  }
-
-  .rail__fill {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 1px;
-    background: var(--accent);
-  }
-
-  .rail__marker {
-    position: absolute;
-    top: -4px;
-    width: 4px;
-    height: 9px;
-    border-radius: 2px;
-    background: var(--accent);
-    transform: translateX(-50%);
+    font-weight: 600;
   }
 
   .states__static {
@@ -531,30 +494,18 @@
   }
 
   .static-act {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 48px;
+    gap: 26px;
     padding-top: 48px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
   }
 
   .static-act__stage {
-    --px: 0.7px;
     display: flex;
     justify-content: center;
-    padding: 32px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 24px;
-    background: #0f1218;
-  }
-
-  .static-act__copy {
-    text-align: left;
-  }
-
-  .static-act__copy .act-copy__body {
-    margin-left: 0;
+    width: 100%;
   }
 
   @media (max-width: 1023px) {
@@ -562,21 +513,12 @@
       padding: 72px 0 44px;
     }
 
-    .states__meta {
-      display: none;
-    }
-
     .states__scroll {
       height: 320vh;
     }
 
     .static-act {
-      grid-template-columns: 1fr;
-      gap: 28px;
-    }
-
-    .static-act__stage {
-      --px: 0.62px;
+      gap: 22px;
     }
   }
 
@@ -585,55 +527,32 @@
       padding: 56px 0 36px;
     }
 
-    .states__intro {
-      font-size: 14px;
-    }
-
-    .states__scroll {
-      height: 300vh;
-    }
-
     .states__sticky {
-      padding: 16px 0 18px;
+      gap: 22px;
     }
 
-    .states__pill {
-      --px: 0.55px;
-      margin-top: 12px;
+    .display {
+      height: clamp(230px, 28svh, 280px);
     }
 
-    .states__copy {
+    .states__sticky::after {
+      height: 46%;
+    }
+
+    .fcaps {
       width: calc(100% - 40px);
-      padding-top: 18px;
     }
 
-    .act-copy__title {
-      font-size: 30px;
-      letter-spacing: -0.8px;
+    .fcap {
+      font-size: 16px;
     }
 
-    .act-copy__body {
-      font-size: 14px;
-      line-height: 1.55;
+    .film--static {
+      height: 250px;
     }
 
-    .act-copy__spec {
-      margin-top: 14px;
-      font-size: 9.5px;
-    }
-
-    .states__rail {
-      width: calc(100% - 40px);
-      margin-top: 14px;
-    }
-
-    .rail__labels {
-      gap: 8px;
-    }
-
-    .rail__label {
-      font-size: 8px;
-      letter-spacing: 0.8px;
+    .film--static .film__notch {
+      transform: scale(0.62);
     }
 
     .states__static {
@@ -642,40 +561,23 @@
     }
 
     .static-act {
+      gap: 18px;
       padding-top: 32px;
-    }
-
-    .static-act__stage {
-      --px: 0.55px;
-      padding: 20px;
-    }
-
-    .static-act__copy .act-copy__title {
-      font-size: 28px;
     }
   }
 
   @media (max-height: 860px) and (min-width: 768px) {
-    .states__sticky {
-      padding-block: 12px;
+    .display {
+      height: clamp(380px, 54vh, 520px);
     }
 
-    .states__pill {
-      --px: clamp(0.5px, calc((100vw - 64px) / 1000), 1.25px);
-      margin-top: 8px;
-    }
-
-    .act-copy__title {
-      font-size: 32px;
-    }
-
-    .act-copy__body {
-      font-size: 14px;
+    .fcap {
+      font-size: 19px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .act-copy {
+    .fcap {
       transform: none;
       transition: none;
     }
