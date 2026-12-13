@@ -105,7 +105,7 @@
 
 <style>
   .notch-live {
-    /* App tokens: the notch components are styled by kurobar-ui/tokens.css. */
+    /* Stage override for the landing palette; base tokens come from kurobar-ui/tokens.css. */
     --notch-fill: #000000;
     --panel-bg: #1e1e20;
     --sidebar-bg: #171719;
