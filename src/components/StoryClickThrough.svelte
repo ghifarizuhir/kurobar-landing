@@ -1,25 +1,25 @@
 <script lang="ts">
-  import IdlePill from '../../../../app/src/components/IdlePill.svelte';
-
   interface Props {
-    active?: boolean;
+    live?: boolean;
+    /** Matches the notch scale so the window rect lines up with the real shell. */
+    scale?: number;
   }
 
-  let { active = false }: Props = $props();
+  let { live = false, scale = 1 }: Props = $props();
 </script>
 
-<div class="click" class:live={active}>
+<!-- Diagram layer over the real desktop: the 560×284 window is transparent,
+     the pill captures input, everything outside passes through. -->
+<div class="click" class:live style:--s={scale} aria-hidden="true">
   <div class="win">
     <span class="size">560 × 284 px</span>
+
     <span class="status">
       <span class="status__item out">pass-through</span>
       <span class="status__item in">capture</span>
     </span>
 
     <span class="zone"></span>
-    <div class="pill">
-      <IdlePill clock="18:59" />
-    </div>
 
     <span class="tap tap--out"></span>
     <span class="tap tap--in"></span>
@@ -29,63 +29,60 @@
         <path
           d="M2 1.5 15.5 12l-6.1.9 3.2 6.3-2.7 1.3-3.1-6.3-4.8 4.2z"
           fill="#ffffff"
-          stroke="#050608"
+          stroke="#0f172a"
           stroke-width="1.2"
           stroke-linejoin="round"
         />
       </svg>
     </div>
-
-    <span class="foot foot--left">transparent OS window</span>
-    <span class="foot foot--right">region-masked input</span>
   </div>
 </div>
 
 <style>
   .click {
-    height: 100%;
-  }
-
-  .win {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    border: 1px dashed rgba(148, 163, 184, 0.34);
-    border-radius: 16px;
-    background:
-      radial-gradient(70% 90% at 50% 0%, rgba(50, 84, 160, 0.16), transparent 70%),
-      rgba(9, 12, 18, 0.6);
-  }
-
-  .win::before {
-    content: '';
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
-    background-size: 16px 16px;
-    mask-image: radial-gradient(80% 80% at 50% 50%, #000 35%, transparent 100%);
+    z-index: 3;
     pointer-events: none;
   }
 
+  .win {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(560px * var(--s, 1));
+    height: calc(284px * var(--s, 1));
+    margin-left: calc(-280px * var(--s, 1));
+    border: 1px dashed rgba(96, 165, 250, 0.65);
+    border-top: 0;
+    border-radius: 0 0 calc(32px * var(--s, 1)) calc(32px * var(--s, 1));
+    background: rgba(10, 132, 255, 0.07);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+  }
+
   .size,
-  .status,
-  .foot {
+  .status {
     position: absolute;
     z-index: 3;
-    color: var(--ink-faint);
     font-family: var(--font-mono);
     font-size: 10px;
     letter-spacing: 0.04em;
   }
 
   .size {
-    top: 11px;
-    left: 13px;
+    top: 10px;
+    left: 14px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(8, 11, 15, 0.7);
+    color: #cbd5e1;
+    backdrop-filter: blur(6px);
   }
 
   .status {
-    top: 8px;
-    right: 10px;
+    top: 10px;
+    right: 12px;
     display: grid;
     height: 20px;
     font-family: var(--font-sans);
@@ -106,51 +103,36 @@
   }
 
   .status__item.out {
-    background: rgba(10, 132, 255, 0.12);
-    color: #6db5ff;
+    background: rgba(10, 132, 255, 0.2);
+    color: #8ec5ff;
     opacity: 0;
   }
 
   .status__item.in {
-    background: rgba(48, 209, 88, 0.12);
-    color: var(--status-green);
+    background: rgba(48, 209, 88, 0.18);
+    color: #6ee7a0;
     opacity: 1;
   }
 
   .zone {
     position: absolute;
-    top: calc(24% - 8px);
+    top: calc(6px * var(--s, 1));
     left: 50%;
     z-index: 1;
-    width: 168px;
-    height: 46px;
-    margin-left: -84px;
-    border: 1px dashed rgba(10, 132, 255, 0.55);
-    border-radius: 23px;
-    background: rgba(10, 132, 255, 0.055);
-  }
-
-  .pill {
-    position: absolute;
-    top: 24%;
-    left: 50%;
-    z-index: 2;
-    width: 150px;
-    height: 30px;
-    margin-left: -75px;
-    border-radius: 15px;
-    background: #000000;
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.08),
-      0 12px 28px -12px rgba(0, 0, 0, 0.9);
+    width: calc(168px * var(--s, 1));
+    height: calc(46px * var(--s, 1));
+    margin-left: calc(-84px * var(--s, 1));
+    border: 1px dashed rgba(96, 165, 250, 0.6);
+    border-radius: calc(23px * var(--s, 1));
+    background: rgba(10, 132, 255, 0.09);
   }
 
   .cursor {
     position: absolute;
-    top: 27%;
-    left: 50%;
+    top: 62%;
+    left: 64%;
     z-index: 4;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+    filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.28));
   }
 
   .tap {
@@ -161,31 +143,18 @@
     margin: -22px 0 0 -22px;
     border-radius: 50%;
     opacity: 0;
-    pointer-events: none;
   }
 
   .tap--out {
-    top: 58%;
-    left: 36%;
+    top: 62%;
+    left: 64%;
     border: 1px solid rgba(10, 132, 255, 0.7);
   }
 
   .tap--in {
-    top: 27%;
+    top: calc(21px * var(--s, 1));
     left: 50%;
     border: 1px solid rgba(48, 209, 88, 0.8);
-  }
-
-  .foot {
-    bottom: 10px;
-  }
-
-  .foot--left {
-    left: 13px;
-  }
-
-  .foot--right {
-    right: 13px;
   }
 
   .live .cursor {
@@ -200,12 +169,12 @@
     }
     24%,
     36% {
-      top: 58%;
-      left: 36%;
+      top: 62%;
+      left: 64%;
     }
     50%,
     64% {
-      top: 27%;
+      top: 21px;
       left: 50%;
     }
     82%,
@@ -318,7 +287,7 @@
   }
 
   @media (max-width: 767px) {
-    .foot--right {
+    .size {
       display: none;
     }
 
@@ -326,12 +295,6 @@
       top: 6px;
       right: 7px;
       font-size: 8.5px;
-    }
-
-    .size {
-      top: 9px;
-      left: 10px;
-      font-size: 9.5px;
     }
   }
 </style>

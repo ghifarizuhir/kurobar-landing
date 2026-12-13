@@ -9,7 +9,7 @@ describe('Workflow', () => {
     const text = body.replaceAll('&amp;', '&');
 
     expect(body).toContain('id="workflow"');
-    expect(text).toContain('04 / WORKFLOW');
+    expect(text).toContain('03 / WORKFLOW');
     expect(text).toContain('Three seconds from thought to saved');
     expect((body.match(/class="workflow-step\b/g) || []).length).toBe(3);
 

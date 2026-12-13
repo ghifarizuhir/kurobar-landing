@@ -5,11 +5,11 @@ import SectionHeader from './SectionHeader.svelte';
 describe('SectionHeader', () => {
   it('renders the eyebrow and a second-level heading', () => {
     const { body } = render(SectionHeader, {
-      props: { eyebrow: '02 / ONE PILL', title: 'One pill. From glance to conversation.' }
+      props: { eyebrow: '02 / ONE PILL', title: 'One pill. From a line to a workspace.' }
     });
 
     expect(body).toContain('02 / ONE PILL');
     expect(body).toContain('<h2');
-    expect(body).toContain('One pill. From glance to conversation.');
+    expect(body).toContain('One pill. From a line to a workspace.');
   });
 });

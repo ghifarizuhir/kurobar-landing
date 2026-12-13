@@ -1,6 +1,5 @@
 <script lang="ts">
   import Architecture from './components/Architecture.svelte';
-  import BentoGrid from './components/BentoGrid.svelte';
   import Footer from './components/Footer.svelte';
   import Hero from './components/Hero.svelte';
   import InteractiveStates from './components/InteractiveStates.svelte';
@@ -14,7 +13,6 @@
 <main id="main">
   <Hero />
   <InteractiveStates />
-  <BentoGrid />
   <Workflow />
   <Architecture />
 </main>

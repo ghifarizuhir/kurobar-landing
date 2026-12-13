@@ -9,7 +9,7 @@ describe('Architecture', () => {
     const text = body.replaceAll('&amp;', '&');
 
     expect(body).toContain('id="specs"');
-    expect(text).toContain('05 / ARCHITECTURE');
+    expect(text).toContain('04 / ARCHITECTURE');
     expect(text).toContain('Engineered to be invisible.');
     expect(text).toContain(architecture.description);
     expect(text).toContain('NATIVE STACK');

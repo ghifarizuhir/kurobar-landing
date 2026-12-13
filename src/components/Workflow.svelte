@@ -29,7 +29,7 @@
 
 <section class="section section--subtle workflow" id="workflow">
   <div class="container workflow__inner">
-    <SectionHeader eyebrow="04 / WORKFLOW" title="Three seconds from thought to saved" />
+    <SectionHeader eyebrow="03 / WORKFLOW" title="Three seconds from thought to saved" />
 
     <div class="workflow__grid" class:is-live={live} bind:this={gridEl}>
       <span class="workflow__track" aria-hidden="true"></span>

@@ -1,19 +1,26 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { pillConsole } from '../lib/content';
+  import { pillConsole, storyIndex } from '../lib/content';
   import NotchLive from './NotchLive.svelte';
+  import StoryClickThrough from './StoryClickThrough.svelte';
   // Unsplash photo by BoliviaInteligente (Unsplash License, free for commercial use).
   import blueAbstract from '../assets/figcraft/blue-abstract@2x.webp';
   import SectionHeader from './ui/SectionHeader.svelte';
   import type { IdleVariant, NotchMode, PeekVariant } from '../lib/pill';
   import type { IconName } from '../../../app/src/components/Icon.svelte';
 
-  type ActKey = 'collapse' | 'ambient' | 'voice';
+  type ActKey = 'collapse' | 'ambient' | 'voice' | 'work';
+  type PanelKey = 'notes' | 'media' | 'quota';
+  type DemoVoiceState = 'listening' | 'thinking' | 'speaking';
 
   interface Step {
     mode: NotchMode;
     idleVariant?: IdleVariant;
     peekVariant?: PeekVariant;
+    panel?: PanelKey;
+    voiceState?: DemoVoiceState;
+    voiceCopy?: string;
+    click?: boolean;
   }
 
   interface Act {
@@ -39,11 +46,23 @@
       { mode: 'task' }
     ],
     voice: [
-      { mode: 'expanded' },
-      { mode: 'expanded' },
-      { mode: 'expanded' },
-      { mode: 'expanded' },
-      { mode: 'expanded' }
+      {
+        mode: 'expanded',
+        voiceState: 'listening',
+        voiceCopy: 'Listening… release or click to send'
+      },
+      { mode: 'expanded', voiceState: 'thinking', voiceCopy: 'Processing voice…' },
+      {
+        mode: 'expanded',
+        voiceState: 'speaking',
+        voiceCopy: '“Dentist is at 14:30. Claude quota is at 38%.”'
+      }
+    ],
+    work: [
+      { mode: 'expanded', panel: 'notes' },
+      { mode: 'expanded', panel: 'media' },
+      { mode: 'expanded', panel: 'quota' },
+      { mode: 'idle', click: true }
     ]
   };
 
@@ -78,6 +97,10 @@
   let mode = $state<NotchMode>('idle');
   let idleVariant = $state<IdleVariant>('mascot');
   let peekVariant = $state<PeekVariant>('battery');
+  let panel = $state<PanelKey | undefined>(undefined);
+  let voiceState = $state<DemoVoiceState | undefined>(undefined);
+  let voiceCopy = $state<string | undefined>(undefined);
+  let clickThrough = $state(false);
 
   function clamp(value: number, min: number, max: number): number {
     return Math.min(Math.max(value, min), max);
@@ -90,6 +113,10 @@
     mode = step.mode;
     idleVariant = step.idleVariant ?? 'mascot';
     peekVariant = step.peekVariant ?? 'battery';
+    panel = step.panel;
+    voiceState = step.voiceState;
+    voiceCopy = step.voiceCopy;
+    clickThrough = step.click ?? false;
   }
 
   function updateStep(p: number) {
@@ -202,7 +229,7 @@
     };
   });
 
-  const staticSteps: Step[] = [STEPS.collapse[1], STEPS.ambient[2], STEPS.voice[0]];
+  const staticSteps: Step[] = [STEPS.collapse[1], STEPS.ambient[2], STEPS.voice[2], STEPS.work[0]];
 </script>
 
 <section class="states" id="features" bind:this={sectionEl}>
@@ -222,14 +249,20 @@
         {@const step = staticSteps[index]}
         <article class="static-act">
           <div class="static-act__stage" data-mode={step.mode}>
-            <div class="film film--static">
+            <div class="film film--static" inert aria-hidden="true">
               <img class="film__wall" src={blueAbstract} alt="" aria-hidden="true" loading="lazy" />
               <div class="film__scrim" aria-hidden="true"></div>
+              {#if step.click}
+                <StoryClickThrough live={false} scale={mobile ? 0.62 : 0.75} />
+              {/if}
               <div class="film__notch">
                 <NotchLive
                   state={step.mode}
                   idleReminder={step.idleVariant === 'reminder' ? '19:30' : null}
                   peek={PEEKS[step.peekVariant ?? 'battery']}
+                  panel={step.panel}
+                  voiceState={step.voiceState}
+                  voiceCopy={step.voiceCopy}
                 />
               </div>
             </div>
@@ -241,7 +274,7 @@
   {:else}
     <div class="states__scroll" bind:this={scrollEl}>
       <div class="states__sticky" bind:this={stickyEl}>
-        <div class="display">
+        <div class="display" inert aria-hidden="true">
           <span class="display__cam" aria-hidden="true"></span>
           <div class="film" data-mode={mode} style:--amb-y={`${progress * -48}px`}>
             <img
@@ -252,11 +285,20 @@
               loading="lazy"
             />
             <div class="film__scrim" aria-hidden="true"></div>
+
+            {#if clickThrough}
+              <StoryClickThrough live={inView && visible && !reduced} scale={notchScale} />
+            {/if}
+
             <div class="film__notch" style:transform={`scale(${notchScale})`}>
               <NotchLive
                 state={mode}
                 idleReminder={idleVariant === 'reminder' ? '19:30' : null}
                 peek={PEEKS[peekVariant]}
+                {panel}
+                live={inView && visible}
+                {voiceState}
+                {voiceCopy}
               />
             </div>
           </div>
@@ -276,6 +318,15 @@
       </div>
     </div>
   {/if}
+
+  <ul class="story-index" aria-label="What the pill covers">
+    {#each storyIndex as item (item.key)}
+      <li class="story-index__item">
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </li>
+    {/each}
+  </ul>
 </section>
 
 <style>
@@ -312,7 +363,7 @@
   }
 
   .states__scroll {
-    height: 360vh;
+    height: 480vh;
   }
 
   /* Oversized sticky stage: window is wider than the viewport and cropped. */
@@ -508,13 +559,59 @@
     width: 100%;
   }
 
+  /* The four everyday features stay scannable without becoming a second section. */
+  .story-index {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(1040px, calc(100% - 48px));
+    margin: 0 auto;
+    padding: 0 0 104px;
+    list-style: none;
+  }
+
+  .story-index__item {
+    padding: 24px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    min-width: 0;
+  }
+
+  .story-index__item:nth-child(odd) {
+    padding-right: clamp(24px, 4vw, 56px);
+  }
+
+  .story-index__item:nth-child(even) {
+    padding-left: clamp(24px, 4vw, 56px);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .story-index h3 {
+    color: var(--dark-ink);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .story-index p {
+    margin-top: 6px;
+    color: var(--dark-ink-2);
+    font-size: 14px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .story-index__item:nth-child(-n + 2) {
+    padding-top: 0;
+  }
+
   @media (max-width: 1023px) {
     .states__head {
       padding: 72px 0 44px;
     }
 
     .states__scroll {
-      height: 320vh;
+      height: 420vh;
     }
 
     .static-act {
@@ -541,6 +638,27 @@
 
     .fcaps {
       width: calc(100% - 40px);
+    }
+
+    .story-index {
+      grid-template-columns: 1fr;
+      width: calc(100% - 40px);
+      padding-bottom: 72px;
+    }
+
+    .story-index__item {
+      padding: 18px 0;
+    }
+
+    .story-index__item:first-child {
+      padding-top: 0;
+    }
+
+    .story-index__item:nth-child(odd),
+    .story-index__item:nth-child(even) {
+      padding-right: 0;
+      padding-left: 0;
+      border-left: 0;
     }
 
     .fcap {

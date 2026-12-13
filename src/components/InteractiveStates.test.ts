@@ -9,7 +9,7 @@ describe('InteractiveStates', () => {
 
     expect(body).toContain('id="features"');
     expect(text).toContain('02 / ONE PILL');
-    expect(text).toContain('One pill. From glance to conversation.');
+    expect(text).toContain('One pill. From a line to a workspace.');
     expect(text).toContain('Scroll through the states.');
 
     expect(body).toContain('states__scroll');
@@ -20,6 +20,11 @@ describe('InteractiveStates', () => {
     expect(text).toContain('Small enough to disappear.');
     expect(text).toContain('The OS, in a glance.');
     expect(text).toContain('One hover from a conversation.');
+    expect(text).toContain('The window you were already in.');
+
+    expect(text).toContain('Notes that start as speech');
+    expect(text).toContain('Clicks go through');
+    expect(body).toContain('story-index');
 
     expect(text).toContain('18:59');
     expect(body).toContain('notch-body');

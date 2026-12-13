@@ -7,7 +7,7 @@
     VolumeSnapshot
   } from '../../../../app/src/components/StatusFooter.svelte';
 
-  type ShellTool = 'media' | 'notes' | 'reminders' | 'ai' | 'settings';
+  type ShellTool = 'home' | 'media' | 'notes' | 'reminders' | 'ai' | 'settings';
 
   interface Props {
     activeTool: ShellTool;

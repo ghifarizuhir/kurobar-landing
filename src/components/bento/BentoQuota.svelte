@@ -35,6 +35,24 @@
       reset_label: '2h 12m',
       working: true,
       level: 'ample'
+    },
+    {
+      id: 'openrouter',
+      name: 'OpenRouter',
+      short_mark: 'O',
+      used_percent: 52,
+      reset_label: '5h 40m',
+      working: true,
+      level: 'watch'
+    },
+    {
+      id: 'gemini',
+      name: 'Gemini',
+      short_mark: 'G',
+      used_percent: 24,
+      reset_label: '1d 3h',
+      working: false,
+      level: 'ample'
     }
   ]);
 </script>

@@ -5,8 +5,12 @@
   import VolumePeek from '../../../app/src/components/VolumePeek.svelte';
   import QuickPeek from '../../../app/src/components/QuickPeek.svelte';
   import TaskBanner from '../../../app/src/components/TaskBanner.svelte';
-  import ExpandedShell from '../../../app/src/components/ExpandedShell.svelte';
   import VoiceStage from '../../../app/src/components/VoiceStage.svelte';
+  import BentoShell from './bento/BentoShell.svelte';
+  import BentoNotes from './bento/BentoNotes.svelte';
+  import BentoMedia from './bento/BentoMedia.svelte';
+  import BentoQuota from './bento/BentoQuota.svelte';
+  import type { BotState } from '../../../app/src/components/VectorBot.svelte';
   import type { IconName } from '../../../app/src/components/Icon.svelte';
   import type { NotchState } from '../../../app/src/core/types';
 
@@ -17,18 +21,29 @@
     accentColor?: string;
   }
 
+  export type ShellPanel = 'voice' | 'notes' | 'media' | 'quota';
+
   interface Props {
     state: NotchState;
     clock?: string;
     idleReminder?: string | null;
     peek?: PeekData;
+    /** Expanded content: the voice stage or one of the real app panels. */
+    panel?: ShellPanel;
+    live?: boolean;
+    voiceState?: BotState;
+    voiceCopy?: string;
   }
 
   let {
     state,
     clock = '18:59',
     idleReminder = null,
-    peek = { icon: 'battery-bolt', label: 'Battery Charging', value: '84%', accentColor: 'var(--status-green)' }
+    peek = { icon: 'battery-bolt', label: 'Battery Charging', value: '84%', accentColor: 'var(--status-green)' },
+    panel = 'voice',
+    live = false,
+    voiceState,
+    voiceCopy
   }: Props = $props();
 
   const art =
@@ -63,19 +78,25 @@
         onSecondary={noop}
       />
     {:else if state === 'expanded'}
-      <ExpandedShell
-        clock="19:06"
-        dateLabel="Fri 11 Dec"
-        activeTool="home"
-        onSelectTool={noop}
-        battery={{ present: true, percent: 84, charging: true }}
-        bluetooth={[{ name: 'Headphones', battery_percent: 68, connected: true }]}
-        volume={{ percent: 68, muted: false }}
-        onVolumeChange={noop}
-        onToggleMute={noop}
+      <BentoShell
+        activeTool={panel === 'notes'
+          ? 'notes'
+          : panel === 'media'
+            ? 'media'
+            : panel === 'quota'
+              ? 'ai'
+              : 'home'}
       >
-        <VoiceStage active={false} />
-      </ExpandedShell>
+        {#if panel === 'notes'}
+          <BentoNotes active={live} />
+        {:else if panel === 'media'}
+          <BentoMedia active={live} />
+        {:else if panel === 'quota'}
+          <BentoQuota active={live} />
+        {:else}
+          <VoiceStage active={false} demoState={voiceState} demoCopy={voiceCopy} />
+        {/if}
+      </BentoShell>
     {/if}
   </NotchShell>
 </div>
@@ -114,6 +135,21 @@
     --bot-thinking-eye: #e9d5ff;
     --bot-listening-eye: #6ee7ff;
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+    --r-slider: 2px;
+    --r-mini: 3px;
+    --r-compact-art: 5px;
+    --r-input: 12px;
+    --r-big-art: 12px;
+    --r-pill: 13px;
+    --r-row: 14px;
+    --r-idle: 15px;
+    --r-media: 16px;
+    --r-volume: 17px;
+    --r-peek: 19px;
+    --r-icon-btn: 22px;
+    --r-task: 26px;
+    --r-expanded: 32px;
 
     display: flex;
     justify-content: center;

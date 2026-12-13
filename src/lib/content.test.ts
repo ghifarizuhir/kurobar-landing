@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   architecture,
-  bento,
   footer,
   hero,
   navLinks,
   pillConsole,
   site,
+  storyIndex,
   workflow
 } from './content';
 
@@ -14,7 +14,11 @@ describe('site content', () => {
   it('uses the canonical links and anchor labels', () => {
     expect(site.repo).toBe('https://github.com/ghifarizuhir/kurobar');
     expect(navLinks.map((link) => link.label)).toEqual(['Features', 'Workflow', 'Specs', 'Docs']);
-    expect(navLinks.slice(0, 3).map((link) => link.href)).toEqual(['#bento', '#workflow', '#specs']);
+    expect(navLinks.slice(0, 3).map((link) => link.href)).toEqual([
+      '#features',
+      '#workflow',
+      '#specs'
+    ]);
   });
 
   it('keeps the GitHub primary CTA and links both secondary CTAs to releases', () => {
@@ -30,15 +34,21 @@ describe('site content', () => {
   });
 
   it('has the expected section counts and content', () => {
-    expect(pillConsole.tabs).toHaveLength(3);
-    expect(pillConsole.tabs.map((tab) => tab.key)).toEqual(['collapse', 'ambient', 'voice']);
+    expect(pillConsole.tabs).toHaveLength(4);
+    expect(pillConsole.tabs.map((tab) => tab.key)).toEqual([
+      'collapse',
+      'ambient',
+      'voice',
+      'work'
+    ]);
     expect(pillConsole.tabs.map((tab) => tab.title)).toEqual([
       'Small enough to disappear.',
       'The OS, in a glance.',
-      'One hover from a conversation.'
+      'One hover from a conversation.',
+      'The window you were already in.'
     ]);
-    expect(bento).toHaveLength(4);
-    expect(bento.map((card) => card.key)).toEqual(['notes', 'media', 'quota', 'click']);
+    expect(storyIndex).toHaveLength(4);
+    expect(storyIndex.map((card) => card.key)).toEqual(['notes', 'media', 'quota', 'click']);
     expect(workflow).toHaveLength(3);
     expect(workflow.map((step) => step.key)).toEqual(['trigger', 'speak', 'continue']);
     expect(architecture.rows).toHaveLength(4);

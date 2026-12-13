@@ -19,16 +19,7 @@ export interface NavLink {
   href: string;
 }
 
-export interface StateCard {
-  title: string;
-  description: string;
-  image: string;
-  alt: string;
-  width: number;
-  height: number;
-}
-
-export interface BentoCard {
+export interface StoryIndexItem {
   key: 'notes' | 'media' | 'quota' | 'click';
   title: string;
   description: string;
@@ -64,7 +55,7 @@ export const site: {
 };
 
 export const navLinks: NavLink[] = [
-  { label: 'Features', href: '#bento' },
+  { label: 'Features', href: '#features' },
   { label: 'Workflow', href: '#workflow' },
   { label: 'Specs', href: '#specs' },
   { label: 'Docs', href: site.docs }
@@ -125,46 +116,13 @@ export const notch: {
 };
 
 export interface PillTab {
-  key: 'collapse' | 'ambient' | 'voice';
+  key: 'collapse' | 'ambient' | 'voice' | 'work';
   index: string;
   label: string;
   title: string;
   description: string;
   meta: string;
 }
-
-export const voiceCopy = {
-  idle: {
-    copy: '“Hey, what’s on my schedule today?”',
-    action: 'Hold or Click to Talk',
-    dot: 'var(--accent)',
-    primary: false
-  },
-  listening: {
-    copy: 'Listening… release or click to send',
-    action: 'Release / Send',
-    dot: '#ffffff',
-    primary: true
-  },
-  thinking: {
-    copy: 'Processing voice…',
-    action: 'Cancel',
-    dot: '#bf5af2',
-    primary: false
-  },
-  speaking: {
-    copy: '“Dentist is at 14:30. Claude quota is at 38%.”',
-    action: 'Stop (Barge-in)',
-    dot: '',
-    primary: false
-  },
-  proactive: {
-    copy: 'Dentist in 15 min. Read aloud or snooze?',
-    action: 'Speak',
-    dot: '',
-    primary: true
-  }
-} as const;
 
 export const pillConsole: {
   eyebrow: string;
@@ -173,9 +131,9 @@ export const pillConsole: {
   tabs: PillTab[];
 } = {
   eyebrow: '02 / ONE PILL',
-  title: 'One pill. From glance to conversation.',
+  title: 'One pill. From a line to a workspace.',
   intro:
-    'It shrinks to a line, stretches into a media player, volume slider, or battery peek, and opens into a voice stage. Scroll through the states.',
+    'It shrinks to a line, opens into a voice stage, then into notes, playback, and AI limits. Same window, same pill, all day. Scroll through the states.',
   tabs: [
     {
       key: 'collapse',
@@ -203,11 +161,20 @@ export const pillConsole: {
       description:
         'The pill opens into a voice stage. The bot listens, thinks, speaks, and reacts while the transcript follows.',
       meta: '520×265 · 5 voice states'
+    },
+    {
+      key: 'work',
+      index: '04',
+      label: 'Everyday',
+      title: 'The window you were already in.',
+      description:
+        'Notes, playback, and AI limits open in the same pill. Clicks outside it pass through to the app underneath.',
+      meta: '560×284'
     }
   ]
 };
 
-export const bento: BentoCard[] = [
+export const storyIndex: StoryIndexItem[] = [
   {
     key: 'notes',
     title: 'Notes that start as speech',
@@ -261,7 +228,7 @@ export const architecture: {
   platformLabel: string;
   rows: SpecRow[];
 } = {
-  eyebrow: '05 / ARCHITECTURE',
+  eyebrow: '04 / ARCHITECTURE',
   title: 'Engineered to be invisible.',
   description:
     'Built with Tauri v2 (Rust) and Svelte 5. One 560×284 transparent window, native OS integration, and no window teleporting on X11.',
