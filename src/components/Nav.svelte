@@ -103,6 +103,10 @@
     height: 28px;
   }
 
+  :global(html[data-nav-theme='dark']) .nav__mark {
+    filter: invert(1);
+  }
+
   .nav__wordmark {
     color: var(--ink);
     font-size: 18px;
