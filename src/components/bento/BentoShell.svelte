@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import ExpandedShell from '../../../../app/src/components/ExpandedShell.svelte';
-  import type {
-    BatterySnapshot,
-    BluetoothDevice,
-    VolumeSnapshot
-  } from '../../../../app/src/components/StatusFooter.svelte';
+  import {
+    ExpandedShell,
+    type BatterySnapshot,
+    type BluetoothDevice,
+    type VolumeSnapshot
+  } from 'kurobar-ui';
 
   type ShellTool = 'home' | 'media' | 'notes' | 'reminders' | 'ai' | 'settings';
 

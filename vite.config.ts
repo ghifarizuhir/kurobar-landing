@@ -17,6 +17,9 @@ const siteUrlPlugin = (): Plugin => ({
 export default defineConfig({
   base: './',
   plugins: [svelte(), siteUrlPlugin()],
+  optimizeDeps: {
+    exclude: ['kurobar-ui']
+  },
   resolve: {
     alias: {
       '@tauri-apps/api/core': tauriStub,

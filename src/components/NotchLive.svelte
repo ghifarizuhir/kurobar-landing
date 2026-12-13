@@ -1,18 +1,20 @@
 <script lang="ts">
-  import NotchShell from '../../../app/src/components/NotchShell.svelte';
-  import IdlePill from '../../../app/src/components/IdlePill.svelte';
-  import MediaCompact from '../../../app/src/components/MediaCompact.svelte';
-  import VolumePeek from '../../../app/src/components/VolumePeek.svelte';
-  import QuickPeek from '../../../app/src/components/QuickPeek.svelte';
-  import TaskBanner from '../../../app/src/components/TaskBanner.svelte';
-  import VoiceStage from '../../../app/src/components/VoiceStage.svelte';
+  import {
+    IdlePill,
+    MediaCompact,
+    NotchShell,
+    QuickPeek,
+    TaskBanner,
+    VoiceStage,
+    VolumePeek,
+    type BotState,
+    type IconName,
+    type NotchState
+  } from "kurobar-ui";
   import BentoShell from './bento/BentoShell.svelte';
   import BentoNotes from './bento/BentoNotes.svelte';
   import BentoMedia from './bento/BentoMedia.svelte';
   import BentoQuota from './bento/BentoQuota.svelte';
-  import type { BotState } from '../../../app/src/components/VectorBot.svelte';
-  import type { IconName } from '../../../app/src/components/Icon.svelte';
-  import type { NotchState } from '../../../app/src/core/types';
 
   interface PeekData {
     icon: IconName;
@@ -103,7 +105,7 @@
 
 <style>
   .notch-live {
-    /* App tokens: the notch components are styled by app/src/styles/tokens.css. */
+    /* App tokens: the notch components are styled by kurobar-ui/tokens.css. */
     --notch-fill: #000000;
     --panel-bg: #1e1e20;
     --sidebar-bg: #171719;

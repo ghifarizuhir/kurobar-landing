@@ -1,5 +1,5 @@
 <script lang="ts">
-  import NotesPanel from '../../../../app/src/components/NotesPanel.svelte';
+  import { NotesPanel } from 'kurobar-ui';
 
   interface Props {
     active?: boolean;

@@ -1,6 +1,5 @@
 <script lang="ts">
-  import NotchShell from '../../../../app/src/components/NotchShell.svelte';
-  import IdlePill from '../../../../app/src/components/IdlePill.svelte';
+  import { IdlePill, NotchShell } from 'kurobar-ui';
 
   interface Props {
     active?: boolean;

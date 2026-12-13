@@ -7,7 +7,7 @@
   import blueAbstract from '../assets/figcraft/blue-abstract@2x.webp';
   import SectionHeader from './ui/SectionHeader.svelte';
   import type { IdleVariant, NotchMode, PeekVariant } from '../lib/pill';
-  import type { IconName } from '../../../app/src/components/Icon.svelte';
+  import type { IconName } from "kurobar-ui";
 
   type ActKey = 'collapse' | 'ambient' | 'voice' | 'work';
   type PanelKey = 'notes' | 'media' | 'quota';

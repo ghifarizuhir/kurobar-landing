@@ -1,6 +1,5 @@
 <script lang="ts">
-  import NotchShell from '../../../../app/src/components/NotchShell.svelte';
-  import Icon from '../../../../app/src/components/Icon.svelte';
+  import { Icon, NotchShell } from 'kurobar-ui';
 
   interface Props {
     active?: boolean;

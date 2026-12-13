@@ -1,6 +1,5 @@
 <script lang="ts">
-  import VectorBot from '../../../../app/src/components/VectorBot.svelte';
-  import EqualizerBars from '../../../../app/src/components/EqualizerBars.svelte';
+  import { EqualizerBars, VectorBot } from 'kurobar-ui';
 
   interface Props {
     active?: boolean;

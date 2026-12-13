@@ -1,5 +1,5 @@
 <script lang="ts">
-  import MediaPlayerCard from '../../../../app/src/components/MediaPlayerCard.svelte';
+  import { MediaPlayerCard } from 'kurobar-ui';
 
   interface Props {
     active?: boolean;
