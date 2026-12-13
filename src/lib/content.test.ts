@@ -13,6 +13,14 @@ import {
 describe('site content', () => {
   it('uses the canonical links and anchor labels', () => {
     expect(site.repo).toBe('https://github.com/ghifarizuhir/kurobar-core');
+    expect(site.docs).toBe('https://github.com/ghifarizuhir/kurobar-core#readme');
+    expect(site.designSystem).toBe(
+      'https://github.com/ghifarizuhir/kurobar-core/blob/main/notch-mvp/DESIGN.md'
+    );
+    expect(site.architecture).toBe(
+      'https://github.com/ghifarizuhir/kurobar-core/blob/main/notch-mvp/ARCHITECTURE.md'
+    );
+    expect(site.releases).toBe('https://github.com/ghifarizuhir/kurobar-core/releases');
     expect(navLinks.map((link) => link.label)).toEqual(['Features', 'Workflow', 'Specs', 'Docs']);
     expect(navLinks.slice(0, 3).map((link) => link.href)).toEqual([
       '#features',
