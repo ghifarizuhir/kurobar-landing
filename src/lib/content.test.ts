@@ -12,7 +12,7 @@ import {
 
 describe('site content', () => {
   it('uses the canonical links and anchor labels', () => {
-    expect(site.repo).toBe('https://github.com/ghifarizuhir/kurobar');
+    expect(site.repo).toBe('https://github.com/ghifarizuhir/kurobar-core');
     expect(navLinks.map((link) => link.label)).toEqual(['Features', 'Workflow', 'Specs', 'Docs']);
     expect(navLinks.slice(0, 3).map((link) => link.href)).toEqual([
       '#features',

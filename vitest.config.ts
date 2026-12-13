@@ -12,6 +12,5 @@ export default defineConfig({
       '@tauri-apps/api/event': tauriStub
     }
   },
-  server: { fs: { allow: ['..'] } },
   test: { environment: 'node', include: ['src/**/*.test.ts'] }
 });

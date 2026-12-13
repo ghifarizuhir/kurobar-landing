@@ -28,7 +28,6 @@ export default defineConfig({
   },
   server: {
     port: 1421,
-    allowedHosts: ['.trycloudflare.com'],
-    fs: { allow: ['..'] }
+    allowedHosts: ['.trycloudflare.com']
   }
 });

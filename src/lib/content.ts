@@ -47,11 +47,11 @@ export const site: {
   releases: string;
 } = {
   name: 'kurobar',
-  repo: 'https://github.com/ghifarizuhir/kurobar',
-  docs: 'https://github.com/ghifarizuhir/kurobar#readme',
-  designSystem: 'https://github.com/ghifarizuhir/kurobar/blob/main/notch-mvp/DESIGN.md',
-  architecture: 'https://github.com/ghifarizuhir/kurobar/blob/main/notch-mvp/ARCHITECTURE.md',
-  releases: 'https://github.com/ghifarizuhir/kurobar/releases'
+  repo: 'https://github.com/ghifarizuhir/kurobar-core',
+  docs: 'https://github.com/ghifarizuhir/kurobar-core#readme',
+  designSystem: 'https://github.com/ghifarizuhir/kurobar-core/blob/main/notch-mvp/DESIGN.md',
+  architecture: 'https://github.com/ghifarizuhir/kurobar-core/blob/main/notch-mvp/ARCHITECTURE.md',
+  releases: 'https://github.com/ghifarizuhir/kurobar-core/releases'
 };
 
 export const navLinks: NavLink[] = [
