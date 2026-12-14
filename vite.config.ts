@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
-// The landing reuses the real shared notch components from kurobar-ui.
+// The notch components are vendored at src/kurobar-ui; Tauri calls are stubbed.
 const tauriStub = fileURLToPath(new URL('./src/lib/tauri-stub.ts', import.meta.url));
 
 const siteUrl = (process.env.VITE_SITE_URL ?? 'https://kurobar.example').replace(/\/$/, '');
@@ -17,9 +17,6 @@ const siteUrlPlugin = (): Plugin => ({
 export default defineConfig({
   base: './',
   plugins: [svelte(), siteUrlPlugin()],
-  optimizeDeps: {
-    exclude: ['kurobar-ui']
-  },
   resolve: {
     alias: {
       '@tauri-apps/api/core': tauriStub,
