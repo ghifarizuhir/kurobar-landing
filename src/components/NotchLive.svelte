@@ -10,7 +10,7 @@
     type BotState,
     type IconName,
     type NotchState
-  } from "kurobar-ui";
+  } from "../kurobar-ui";
   import BentoShell from './bento/BentoShell.svelte';
   import BentoNotes from './bento/BentoNotes.svelte';
   import BentoMedia from './bento/BentoMedia.svelte';
@@ -105,7 +105,7 @@
 
 <style>
   .notch-live {
-    /* Stage override for the landing palette; base tokens come from kurobar-ui/tokens.css. */
+    /* Stage override for the landing palette; base tokens come from ./kurobar-ui/tokens.css. */
     --notch-fill: #000000;
     --panel-bg: #1e1e20;
     --sidebar-bg: #171719;

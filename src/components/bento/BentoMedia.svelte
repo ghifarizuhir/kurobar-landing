@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MediaPlayerCard } from 'kurobar-ui';
+  import { MediaPlayerCard } from '../../kurobar-ui';
 
   interface Props {
     active?: boolean;

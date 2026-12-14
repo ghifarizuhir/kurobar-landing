@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Icon, NotchShell } from 'kurobar-ui';
+  import { Icon, NotchShell } from '../../kurobar-ui';
 
   interface Props {
     active?: boolean;

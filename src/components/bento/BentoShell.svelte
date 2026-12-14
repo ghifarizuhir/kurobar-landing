@@ -5,7 +5,7 @@
     type BatterySnapshot,
     type BluetoothDevice,
     type VolumeSnapshot
-  } from 'kurobar-ui';
+  } from '../../kurobar-ui';
 
   type ShellTool = 'home' | 'media' | 'notes' | 'reminders' | 'ai' | 'settings';
 

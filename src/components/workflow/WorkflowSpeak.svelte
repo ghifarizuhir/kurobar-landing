@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { EqualizerBars, VectorBot } from 'kurobar-ui';
+  import { EqualizerBars, VectorBot } from '../../kurobar-ui';
 
   interface Props {
     active?: boolean;

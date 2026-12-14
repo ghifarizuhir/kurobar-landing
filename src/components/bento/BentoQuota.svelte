@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AiUsagePanel } from 'kurobar-ui';
+  import { AiUsagePanel } from '../../kurobar-ui';
 
   interface Props {
     active?: boolean;
