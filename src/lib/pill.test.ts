@@ -12,3 +12,17 @@ describe('pill geometry', () => {
     expect(PILL_GEOMETRY.expanded).toEqual({ width: 520, height: 265, radius: 32, gap: 6 });
   });
 });
+
+describe('pill geometry drift', () => {
+  it('covers exactly the app states', () => {
+    expect(Object.keys(PILL_GEOMETRY).sort()).toEqual([
+      'expanded', 'idle', 'media', 'mini', 'peek', 'task', 'volume'
+    ]);
+  });
+
+  it('uses a 6px top gap everywhere but the mini pill', () => {
+    for (const [mode, geometry] of Object.entries(PILL_GEOMETRY)) {
+      expect(geometry.gap).toBe(mode === 'mini' ? 0 : 6);
+    }
+  });
+});
