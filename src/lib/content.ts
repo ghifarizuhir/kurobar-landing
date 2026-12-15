@@ -45,13 +45,15 @@ export const site: {
   designSystem: string;
   architecture: string;
   releases: string;
+  latestRelease: string;
 } = {
   name: 'kurobar',
   repo: 'https://github.com/ghifarizuhir/kurobar-core',
   docs: 'https://github.com/ghifarizuhir/kurobar-core#readme',
   designSystem: 'https://github.com/ghifarizuhir/kurobar-core/blob/main/notch-mvp/DESIGN.md',
   architecture: 'https://github.com/ghifarizuhir/kurobar-core/blob/main/notch-mvp/ARCHITECTURE.md',
-  releases: 'https://github.com/ghifarizuhir/kurobar-core/releases'
+  releases: 'https://github.com/ghifarizuhir/kurobar-core/releases',
+  latestRelease: 'https://github.com/ghifarizuhir/kurobar-core/releases/latest'
 };
 
 export const navLinks: NavLink[] = [
@@ -90,9 +92,9 @@ export const hero: {
   eyebrow: 'Dynamic Island-style overlay for Linux & Windows',
   headline: 'Stay in flow. Let the notch handle the rest.',
   sub: 'Ask for a note or reminder without leaving the window you’re in. Music, battery, and AI limits sit in the same pill.',
-  primaryCta: { label: 'Star on GitHub', href: site.repo, variant: 'dark' },
-  secondaryCta: { label: 'Watch releases', href: site.releases, variant: 'outline' },
-  note: 'No build yet. Watch releases for the first Linux and Windows build.',
+  primaryCta: { label: 'Download latest', href: site.latestRelease, variant: 'dark' },
+  secondaryCta: { label: 'Star on GitHub', href: site.repo, variant: 'outline' },
+  note: 'Linux AppImage and .deb, Windows MSI and NSIS. Free on GitHub Releases.',
   image: heroDesktop,
   alt: 'kurobar notch demo cycling through expanded voice mode, 150×30 pill, and 96×6 mini bar over a desktop workspace',
   width: 1120,
@@ -254,11 +256,11 @@ export const footer: {
   copyright: string;
   links: NavLink[];
 } = {
-  eyebrow: 'FOLLOW THE BUILD',
+  eyebrow: 'AVAILABLE NOW',
   headline: 'Your next note is one glance away.',
-  primaryCta: { label: 'Star on GitHub', href: site.repo, variant: 'light', size: 'lg' },
-  secondaryCta: { label: 'Watch releases', href: site.releases, variant: 'ghost', size: 'lg' },
-  meta: 'MIT licensed for Linux and Windows. First build in progress.',
+  primaryCta: { label: 'Download latest', href: site.latestRelease, variant: 'light', size: 'lg' },
+  secondaryCta: { label: 'Star on GitHub', href: site.repo, variant: 'ghost', size: 'lg' },
+  meta: 'MIT licensed for Linux and Windows. Latest release on GitHub.',
   brandMeta: 'TAURI + SVELTE',
   copyright: '© 2026 kurobar',
   links: [

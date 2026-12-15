@@ -12,7 +12,7 @@ describe('App shell', () => {
     expect(body).toContain('id="features"');
     expect(body).toContain('id="workflow"');
     expect(body).toContain('id="specs"');
-    expect(text).toContain('FOLLOW THE BUILD');
-    expect(text).toContain('Watch releases');
+    expect(text).toContain('AVAILABLE NOW');
+    expect(text).toContain('Download latest');
   });
 });

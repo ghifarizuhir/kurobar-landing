@@ -43,7 +43,7 @@
     </nav>
 
     <div class="nav__right">
-      <Button label="Star on GitHub" href={site.repo} variant="contrast" size="sm" />
+      <Button label="Download" href={site.latestRelease} variant="contrast" size="sm" />
     </div>
   </div>
 </header>

@@ -21,6 +21,9 @@ describe('site content', () => {
       'https://github.com/ghifarizuhir/kurobar-core/blob/main/notch-mvp/ARCHITECTURE.md'
     );
     expect(site.releases).toBe('https://github.com/ghifarizuhir/kurobar-core/releases');
+    expect(site.latestRelease).toBe(
+      'https://github.com/ghifarizuhir/kurobar-core/releases/latest'
+    );
     expect(navLinks.map((link) => link.label)).toEqual(['Features', 'Workflow', 'Specs', 'Docs']);
     expect(navLinks.slice(0, 3).map((link) => link.href)).toEqual([
       '#features',
@@ -29,15 +32,16 @@ describe('site content', () => {
     ]);
   });
 
-  it('keeps the GitHub primary CTA and links both secondary CTAs to releases', () => {
-    expect(hero.primaryCta.label).toBe('Star on GitHub');
-    expect(hero.primaryCta.href).toBe(site.repo);
-    expect(hero.secondaryCta.label).toBe('Watch releases');
-    expect(hero.secondaryCta.href).toBe(site.releases);
+  it('points download CTAs to the latest release and GitHub CTAs to the repo', () => {
+    expect(hero.primaryCta.label).toBe('Download latest');
+    expect(hero.primaryCta.href).toBe(site.latestRelease);
+    expect(hero.secondaryCta.label).toBe('Star on GitHub');
+    expect(hero.secondaryCta.href).toBe(site.repo);
     expect(hero.secondaryCta.disabled).toBeUndefined();
-    expect(footer.primaryCta.label).toBe('Star on GitHub');
-    expect(footer.secondaryCta.label).toBe('Watch releases');
-    expect(footer.secondaryCta.href).toBe(site.releases);
+    expect(footer.primaryCta.label).toBe('Download latest');
+    expect(footer.primaryCta.href).toBe(site.latestRelease);
+    expect(footer.secondaryCta.label).toBe('Star on GitHub');
+    expect(footer.secondaryCta.href).toBe(site.repo);
     expect(footer.secondaryCta.disabled).toBeUndefined();
   });
 

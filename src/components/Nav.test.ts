@@ -9,15 +9,14 @@ describe('Nav', () => {
 
     expect(body).toContain('kurobar');
     expect(body).toContain('Made for');
-    expect(body).toContain(site.repo);
 
     for (const link of navLinks) {
       expect(body).toContain(link.label);
       expect(body).toContain(`href="${link.href}"`);
     }
 
-    expect(body).toContain('Star on GitHub');
-    expect(body).toContain(`href="${site.repo}"`);
+    expect(body).toContain('Download');
+    expect(body).toContain(`href="${site.latestRelease}"`);
     expect(body).not.toContain('Coming soon');
   });
 });
